@@ -49,3 +49,21 @@ def test_recent_context_window_is_bounded(pipeline):
     recent = snapshot["context"]["recent_observations"]
     assert len(recent) == 40
     assert recent[-1]["frame_id"] == "rolling-049"
+
+
+def test_analyst_answers_compound_vehicle_and_alert_question(pipeline):
+    pipeline.process_many(build_demo_frames())
+    analyst = SecurityAnalyst(pipeline.storage, pipeline.context)
+    answer = analyst.answer(
+        SESSION_ID,
+        "What vehicles were seen today? Were there any after-hours security alerts? "
+        "Explain the suspicious activity using the indexed frame evidence.",
+    )
+    assert "Found 5 vehicle observation(s) across 5 frame(s)" in answer
+    assert "blue Ford F150 (3)" in answer
+    assert "white van (1)" in answer
+    assert "red sedan (1)" in answer
+    assert "Security alerts: 6 rule-based alert(s)" in answer
+    assert "Possible loitering detected" in answer
+    assert "ag-demo-006, ag-demo-007, ag-demo-008" in answer
+    assert "not verified vehicle identities" in answer

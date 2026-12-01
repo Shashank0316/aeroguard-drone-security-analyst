@@ -22,6 +22,7 @@ def _frame(
         session_id=SESSION_ID,
         sequence=sequence,
         description=description,
+        display_image_path=f"assets/demo_frames/ag-demo-{sequence:03d}.jpg",
         telemetry=Telemetry(
             captured_at=datetime.fromisoformat(captured_at),
             location=zone,

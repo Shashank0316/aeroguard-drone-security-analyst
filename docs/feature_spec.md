@@ -15,6 +15,7 @@ AEROGUARD helps a property owner review a docked drone's daily surveillance cove
 1. **Understand and index each frame.** For every frame, retain its timestamp, source frame ID, zone, available telemetry, description, detections, attributes and confidence. Make frames searchable by time, zone and object.
 2. **Detect rule-defined events with evidence.** Evaluate after-hours person presence, possible loitering, repeated vehicle appearances and configured telemetry thresholds. Each alert must include a reason, severity, timestamp, recommendation and supporting frame IDs.
 3. **Maintain context across the session.** Summarize activity across frames, preserve a bounded rolling context and allow follow-up questions grounded in indexed events and alerts.
+4. **Review visual evidence.** Present a frame gallery and selected-frame preview linked to each indexed record. The bundled synthetic stills are illustrative UI assets only; live image analysis uses the separate VLM input path.
 
 ## Non-functional requirements
 

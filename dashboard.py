@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -58,6 +59,32 @@ else:
     st.write(summary.one_sentence_summary)
     st.caption(f"Coverage: {summary.period_start} to {summary.period_end}")
 
+    st.divider()
+    st.subheader("Visual frame evidence")
+    st.caption(
+        "Illustrative synthetic CCTV-style stills linked to the simulated frame records. "
+        "These images are presentation assets, not real drone footage and are not used as VLM input."
+    )
+    with st.expander(f"Browse visual evidence · {len(frames)} frames", expanded=True):
+        for start in range(0, len(frames), 3):
+            gallery_columns = st.columns(3, gap="medium")
+            for column, frame in zip(gallery_columns, frames[start:start + 3]):
+                image_rel = frame.get("display_image_path")
+                image_file = (Path(__file__).resolve().parent / image_rel) if image_rel else None
+                with column:
+                    if image_file and image_file.is_file():
+                        st.image(
+                            str(image_file),
+                            caption=f"{frame['frame_id']} · {frame['zone']}",
+                            use_container_width=True,
+                        )
+                    else:
+                        st.info(f"No visual asset available for {frame['frame_id']}")
+                    labels = ", ".join(item["label"] for item in frame["detections"]) or "No objects"
+                    st.markdown(f"**{frame['captured_at']}**")
+                    st.caption(frame["description"])
+                    st.caption(f"Observed: {labels}")
+
     left, right = st.columns([1.15, 0.85])
     with left:
         st.subheader("Security alerts")
@@ -107,6 +134,30 @@ else:
     ])
     st.dataframe(display, use_container_width=True, hide_index=True)
     st.caption(f"Showing {len(filtered)} indexed frame(s). Search uses SQLite FTS5 when available, with a LIKE fallback.")
+    if filtered:
+        frame_labels = {
+            f"{row['frame_id']} · {row['zone']} · {row['captured_at']}": row
+            for row in filtered
+        }
+        selected_frame_label = st.selectbox(
+            "Inspect visual evidence for a matching frame",
+            options=list(frame_labels),
+            key="frame_evidence_selector",
+        )
+        selected_frame = frame_labels[selected_frame_label]
+        selected_rel = selected_frame.get("display_image_path")
+        selected_image = (Path(__file__).resolve().parent / selected_rel) if selected_rel else None
+        preview_col, details_col = st.columns([1.25, 1])
+        with preview_col:
+            if selected_image and selected_image.is_file():
+                st.image(str(selected_image), use_container_width=True)
+            else:
+                st.info("No visual evidence image is linked to this frame.")
+        with details_col:
+            st.markdown(f"**{selected_frame['frame_id']}**")
+            st.write(selected_frame["description"])
+            st.caption(f"Zone: {selected_frame['zone']} · Altitude: {selected_frame['altitude_m']} m")
+            st.caption("Image type: synthetic illustrative demo still")
 
     st.divider()
     st.subheader("Ask the security analyst")
@@ -126,6 +177,10 @@ else:
             else:
                 answer = analyst.answer(SESSION_ID, question)
         st.markdown(answer)
+        if use_langchain:
+            st.caption("Response mode: LangChain tool-calling agent over indexed evidence.")
+        else:
+            st.caption("Response mode: deterministic, evidence-grounded retrieval; no external LLM was invoked.")
 
     with st.expander("Recent context snapshot"):
         snapshot = storage.latest_context_snapshot(SESSION_ID)

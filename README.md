@@ -7,12 +7,13 @@
 ## 1. What it does
 
 - **Frame ingestion:** accepts timestamped frame descriptions, property zone, GPS, altitude, speed and drone state. A separate OpenCV script can sample real local video files.
+- **Visual frame evidence:** includes 12 synthetic CCTV-style stills mapped to the 12 demonstration frame IDs. The Streamlit gallery shows each still with its timestamp, zone, description and detections, and the searchable index includes a selected-frame preview. These are clearly labelled illustrative UI assets, not real drone footage and not VLM input.
 - **Frame analysis:** the reproducible default mode parses the assignment's simulated text descriptions. An optional OpenAI-compatible VLM adapter can analyze actual image frames (configured for Qwen2.5-VL by default).
 - **Structured event logging:** stores object type, label, appearance-group key, attributes, activity, confidence, zone, timestamp and source frame.
 - **Temporal reasoning:** groups similar-looking vehicle/person observations across frames and keeps bounded recent context plus persisted context snapshots.
 - **Explainable alerts:** evaluates after-hours person presence, persistent person presence (loitering), repeated vehicle appearances and a configurable telemetry altitude threshold.
 - **Cross-domain indexing:** stores every frame and event in SQLite, with timestamp/zone/entity indexes and SQLite FTS5 full-text search when available.
-- **Analyst follow-ups:** answers common questions from indexed evidence. An optional LangChain tool-calling agent exposes frame search, entity history, alerts and session summary tools.
+- **Analyst follow-ups:** answers single- and multi-part questions from indexed evidence (for example, vehicles seen plus after-hours alerts), with timestamps and evidence frame IDs. An optional LangChain tool-calling agent exposes frame search, entity history, alerts and session summary tools.
 - **Bonus features:** generates a one-sentence session summary and supports follow-up questions about objects, vehicles, people, alerts and locations.
 
 This is a prototype, not a certified security product. It does not identify people, infer criminal intent, dispatch responders, or autonomously control a drone.
@@ -27,6 +28,7 @@ This is a prototype, not a certified security product. It does not identify peop
 | VLM / frame analysis | `src/aeroguard/vision/vlm.py` plus deterministic simulation parser |
 | Real-time rule alerts | `src/aeroguard/rules.py` |
 | Frame-by-frame indexing | `src/aeroguard/storage.py` |
+| Visual frame evidence | [`docs/visual_evidence.md`](docs/visual_evidence.md), `assets/demo_frames/` |
 | Context management | `src/aeroguard/context.py` |
 | LangChain agent code | `src/aeroguard/langchain_agent.py` |
 | QA and tests | [`docs/testing.md`](docs/testing.md), `tests/` |
@@ -109,14 +111,14 @@ The command clears and re-ingests the built-in demonstration session, then print
 streamlit run dashboard.py
 ```
 
-Use **Run / reset sample surveillance session** in the sidebar. The dashboard presents session metrics, alerts, a searchable frame index, context snapshots and analyst Q&A.
+Use **Run / reset sample surveillance session** in the sidebar. The dashboard presents session metrics, alerts, a searchable frame index, a visual gallery of the sample frames, selected-frame image previews, context snapshots and analyst Q&A. The visual assets are presentation-only; real VLM input uses the separate `image_path` field.
 
 ### Query the indexed history from the terminal
 
 ```bash
 python -m aeroguard.cli search --query "truck"
 python -m aeroguard.cli search --zone "Main Gate"
-python -m aeroguard.cli ask "What vehicles were seen today?"
+python -m aeroguard.cli ask "What vehicles were seen today? Were there any after-hours alerts?"
 python -m aeroguard.cli ask "Were there any after-hours alerts?"
 python -m aeroguard.cli summary
 python -m aeroguard.cli alerts
@@ -224,7 +226,8 @@ Thresholds and restricted zones are environment-configurable. The rules are inte
 
 ```text
 AEROGUARD/
-├── dashboard.py                  # Streamlit operator dashboard
+├── assets/demo_frames/           # 12 synthetic visual stills mapped to sample frame IDs
+├── dashboard.py                  # Streamlit operator dashboard + visual frame gallery
 ├── pyproject.toml                # installable package + optional extras
 ├── requirements.txt
 ├── .env.example
@@ -233,7 +236,7 @@ AEROGUARD/
 │   ├── cli.py                    # demo, search, ask, summary, alerts
 │   ├── config.py                 # environment-backed settings
 │   ├── context.py                # bounded context + persisted snapshots
-│   ├── demo_data.py              # 12-frame, two-day simulation
+│   ├── demo_data.py              # 12-frame, two-day simulation + visual-asset links
 │   ├── langchain_agent.py        # optional tool-calling agent
 │   ├── models.py                 # Pydantic data contracts
 │   ├── parsing.py                # deterministic text-frame parser

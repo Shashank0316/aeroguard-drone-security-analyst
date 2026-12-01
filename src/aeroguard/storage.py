@@ -58,6 +58,7 @@ class Storage:
                     drone_state TEXT NOT NULL,
                     description TEXT NOT NULL,
                     image_path TEXT,
+                    display_image_path TEXT,
                     provider TEXT NOT NULL,
                     UNIQUE(session_id, sequence)
                 );
@@ -111,6 +112,12 @@ class Storage:
                 CREATE INDEX IF NOT EXISTS idx_context_session_time ON context_snapshots(session_id, captured_at);
                 """
             )
+            # Backward-compatible migration for databases created before the visual
+            # evidence gallery was added. `image_path` remains reserved for VLM input;
+            # `display_image_path` is presentation-only and must not trigger inference.
+            frame_columns = {row[1] for row in conn.execute("PRAGMA table_info(frames)").fetchall()}
+            if "display_image_path" not in frame_columns:
+                conn.execute("ALTER TABLE frames ADD COLUMN display_image_path TEXT")
             try:
                 conn.execute(
                     "CREATE VIRTUAL TABLE IF NOT EXISTS frames_fts USING "
@@ -131,13 +138,14 @@ class Storage:
             conn.execute(
                 """INSERT INTO frames
                 (frame_id,session_id,sequence,captured_at,zone,latitude,longitude,altitude_m,
-                 speed_mps,drone_state,description,image_path,provider)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                 speed_mps,drone_state,description,image_path,display_image_path,provider)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     frame.frame_id, frame.session_id, frame.sequence, captured,
                     frame.telemetry.location, frame.telemetry.latitude, frame.telemetry.longitude,
                     frame.telemetry.altitude_m, frame.telemetry.speed_mps,
-                    frame.telemetry.drone_state, frame.description, frame.image_path, provider,
+                    frame.telemetry.drone_state, frame.description, frame.image_path,
+                    frame.display_image_path, provider,
                 ),
             )
             for detection in detections:

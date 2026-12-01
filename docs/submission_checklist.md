@@ -13,6 +13,7 @@ The code/report package is prepared. Complete these items manually before submit
 ## Screen recording and voiceover (mandatory)
 
 - [ ] Record the sample session being processed from a clean database.
+- [ ] Show the synthetic visual frame gallery and selected-frame preview, clearly identifying the stills as illustrative assets.
 - [ ] Show frame descriptions, telemetry fields and the indexed frame timeline.
 - [ ] Show the blue Ford F150 sightings and search results by object/time/zone.
 - [ ] Show after-hours and midnight loitering alerts with their evidence frame IDs.
@@ -25,6 +26,6 @@ The code/report package is prepared. Complete these items manually before submit
 ## Report and final submission
 
 - [ ] After recording, add the video link(s) to the PDF report or its submission email so the report references the actual recordings.
-- [ ] Re-run `pytest` and the sample CLI demo from the final repository clone.
+- [ ] Re-run `pytest` (14 tests) and the sample CLI demo from the final repository clone.
 - [ ] Submit the private repository link, PDF report and video link(s) through the personalized FlytBase submission page before **Thursday, December 3, 2026, 12:15 PM IST**.
 - [ ] Do not share the personalized submission link or confidential assignment PDF publicly.

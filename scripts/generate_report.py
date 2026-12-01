@@ -96,7 +96,8 @@ summary = [
     ["Rule alerts", "6 alerts across repeat-vehicle, after-hours, loitering and telemetry rules"],
     ["Search", "Frame retrieval by words, object, zone and timestamp"],
     ["Follow-up Q&amp;A", "Vehicle observations, alerts and session summaries are queryable"],
-    ["Automated QA", "12 pytest tests passed"],
+    ["Visual frame gallery", "12 synthetic illustrative stills mapped to sample frame IDs; not real drone footage"],
+    ["Automated QA", "14 pytest tests passed"],
 ]
 story += [make_table(summary, [42 * mm, 132 * mm]), Spacer(1, 8 * mm)]
 call = Table([[P("Design principle: the system separates observed evidence, heuristic grouping and rule-based interpretation. Similar appearance is not treated as confirmed identity, and alerts require human verification.", "Callout")]], colWidths=[174 * mm])
@@ -134,6 +135,8 @@ story += [make_table(comp, [42 * mm, 132 * mm]), PageBreak()]
 story += [P("3. Implementation Details", "H1x"),
           P("Frame and event indexing", "H2x"),
           P("Each frame is stored once using a stable frame ID and a unique (session, sequence) pair. Each extracted detection becomes an event row with an entity type, label, normalized appearance key, zone, activity, attributes, confidence and source frame ID. Timestamp, zone, event type, session and entity keys are indexed. SQLite FTS5 indexes descriptions, zones and detection text where supported; a LIKE fallback is available.", "Bodyx"),
+          P("Visual evidence mapping", "H2x"),
+          P("The sample records include a presentation-only display_image_path that maps each frame ID to a synthetic CCTV-style still in assets/demo_frames/. The dashboard shows a gallery and selected-frame preview with timestamp, zone, description and detected labels. This field is kept separate from image_path, which is reserved for genuine inputs to the optional VLM adapter. The generated stills are illustrative UI assets, not footage captured by a drone or proof of VLM recognition.", "Bodyx"),
           P("Temporal context", "H2x"),
           P("The context manager keeps a bounded deque of recent observations (40 by default) and persists a snapshot after each frame. Summaries are rebuilt from durable database records rather than trusting only a model prompt. The analyst can retrieve recent events and alerts, an entity's history, frame matches or the overall session summary.", "Bodyx"),
           P("Alert rules", "H2x")]
@@ -182,15 +185,15 @@ story += [make_table(assumptions, [36 * mm, 138 * mm]), PageBreak()]
 # PAGE 5
 story += [P("6. QA and Validation", "H1x"),
           P("Automated tests", "H2x"),
-          P("The delivered pytest suite contains 12 tests. It covers simulated-frame parsing, the mocked VLM-adapter route, stable vehicle appearance keys, frame ingestion, event persistence, full-text truck search, zone/time retrieval, after-hours alerts, repeat-vehicle alerts, midnight-spanning loitering, telemetry thresholds, bounded context snapshots, one-sentence summary generation and analyst follow-up answers.", "Bodyx"),
+          P("The delivered pytest suite contains 14 tests. It covers simulated-frame parsing, the mocked VLM-adapter route, stable vehicle appearance keys, frame ingestion, event persistence, full-text truck search, zone/time retrieval, after-hours alerts, repeat-vehicle alerts, midnight-spanning loitering, telemetry thresholds, bounded context snapshots, one-sentence summary generation, analyst follow-up answers, compound multi-intent Q&A and separation of synthetic display assets from VLM input.", "Bodyx"),
           P("Validation results", "H2x")]
 qa = [
     ["Validation", "Result"],
-    ["pytest", "12 passed"],
+    ["pytest", "14 passed"],
     ["Compile check", "Python source and scripts compile successfully"],
     ["CLI demo", "12 frames processed; 6 new alerts"],
     ["SQLite index query", "`truck` search returns indexed Ford F150 frame records"],
-    ["Analyst follow-up", "Returns 5 vehicle observations with labels and time range"],
+    ["Analyst follow-up", "Returns 5 vehicle observations and supports compound vehicle + alert questions with evidence frame IDs"],
     ["Scalability smoke test", "100 / 500 / 1,000 frames at about 222 / 223 / 212 frames per second; 1,000-frame search about 53.7 ms."],
 ]
 story += [make_table(qa, [44 * mm, 130 * mm]), Spacer(1, 5 * mm),
@@ -204,7 +207,17 @@ story += [make_table(qa, [44 * mm, 130 * mm]), Spacer(1, 5 * mm),
           P("Conclusion", "H2x"),
           P("AEROGUARD demonstrates an end-to-end path from timestamped drone observations to searchable evidence, deterministic alerts, temporal context and analyst Q&amp;A. The key engineering choice is to keep the evidence store and alert logic explicit, while using VLM and LangChain integrations as optional intelligence layers. This makes the prototype reproducible for evaluation and gives a clear path toward testing on real video and telemetry.", "Bodyx"),
           Spacer(1, 5 * mm),
-          P("Submission note: the private GitHub repository, collaborator access and narrated screen recordings are handled separately from this report. The demo recording should show frame processing, context summary, analyst recommendations, search/indexing and alert evidence, with a candidate voiceover.", "Smallx")]
+          P("Submission note: the private GitHub repository, collaborator access and narrated screen recordings are handled separately from this report. The demo recording should show frame processing, context summary, analyst recommendations, search/indexing and alert evidence, with a candidate voiceover." , "Smallx")]
+
+# APPENDIX: visual evidence overview
+contact_sheet_path = ROOT / "docs" / "demo_frame_contact_sheet.jpg"
+if contact_sheet_path.exists():
+    contact = Image(str(contact_sheet_path), width=154 * mm, height=166 * mm)
+    contact.hAlign = "CENTER"
+    story += [PageBreak(), P("Appendix A. Illustrative Frame Gallery", "H1x"),
+              P("The following contact sheet previews the 12 synthetic CCTV-style stills bundled with the dashboard. Each tile maps to one sample frame ID (ag-demo-001 through ag-demo-012). They are presentation assets only: the underlying sample detections are derived from text descriptions and telemetry, and these images are not used as VLM input.", "Bodyx"),
+              contact,
+              P("Use the deployed dashboard's Visual frame evidence gallery and selected-frame preview to inspect each still alongside its timestamp, zone, description and detections. For actual VLM evaluation, process permitted real footage through the separate image_path workflow.", "Smallx")]
 
 doc.build(story, onFirstPage=footer, onLaterPages=footer)
 print(OUT)

@@ -12,13 +12,15 @@ The test suite covers:
 | `test_search_by_zone_and_time` | The frame index returns only garage frames in the requested time window. |
 | `test_context_summary_and_one_sentence_video_summary` | Session summary, counts, one-sentence summary and persisted context snapshot are generated. |
 | `test_analyst_answers_object_and_alert_followups` | The analyst answers vehicle, alert and summary questions from indexed evidence. |
+| `test_analyst_answers_compound_vehicle_and_alert_question` | One combined question returns both vehicle counts and security alerts, including evidence frame IDs. |
+| `test_demo_frames_keep_display_assets_separate_from_vlm_input` | Each simulated frame indexes its synthetic display image separately; presentation images are not sent to the VLM adapter. |
 | Parser tests | Vehicle attributes and normalized appearance groups are stable; person attire is marked as an appearance group rather than identity. |
 | VLM adapter contract | A mocked VLM response follows the same typed analysis path and stores the model-provided description/provider in SQLite. |
 | Context bound | A 50-frame session retains only the latest 40 observations in rolling context. |
 
 ## Demonstration scenario
 
-The sample session contains 12 simulated frames from December 1-2, 2026:
+The sample session contains 12 simulated frames from December 1-2, 2026, each linked to an illustrative synthetic CCTV-style still in the dashboard:
 
 - Three blue Ford F150 appearances across the main gate and garage.
 - A white delivery van at the loading bay and a red sedan at the gate.
@@ -44,12 +46,13 @@ The automated tests validate data flow, indexing and deterministic rule logic. T
 
 1. Run the sample session from a clean database.
 2. Confirm frame 1-3 show the blue Ford F150 in search results.
-3. Query "What vehicles were seen today?" and inspect counts.
-4. Query "Were there any after-hours alerts?" and inspect timestamps and reasons.
-5. Open the loitering alert and confirm its evidence contains frames 6-8.
-6. Search "Main Gate" and confirm indexed timestamps are ordered.
-7. Run the dashboard and show the session summary, alerts, frame table and analyst Q&A.
-8. For an actual image demonstration, configure the VLM endpoint and run the local video sampling script with a permitted clip.
+3. Search `Ford F150` in the frame index and confirm frames `ag-demo-001` to `ag-demo-003` appear.
+4. Ask the combined question: "What vehicles were seen today? Were there any after-hours security alerts? Explain the suspicious activity using the indexed frame evidence." Confirm the answer includes vehicle counts and alert evidence IDs.
+5. Confirm the loitering alert references frames `ag-demo-006`, `ag-demo-007` and `ag-demo-008`.
+6. Search `Main Gate` and confirm indexed timestamps are ordered.
+7. Show the session summary, alerts, visual frame gallery, selected-frame preview, frame index, and analyst answer in the dashboard.
+8. Confirm the 12 display assets load from `assets/demo_frames/` and the gallery identifies them as synthetic examples.
+9. For actual image analysis, configure a compatible VLM endpoint and run the local video sampling script with a permitted clip.
 
 
 ## Scalability smoke test

@@ -96,3 +96,16 @@ def test_pipeline_accepts_vlm_adapter_result_when_image_mode_enabled(tmp_path):
     assert result.analysis.provider == "test-vlm-adapter"
     assert indexed[0]["description"] == "A red sedan is parked beside the garage."
     assert indexed[0]["provider"] == "test-vlm-adapter"
+
+
+def test_demo_frames_keep_display_assets_separate_from_vlm_input(pipeline):
+    from aeroguard.demo_data import build_demo_frames, SESSION_ID
+
+    pipeline.process_many(build_demo_frames())
+    indexed = pipeline.storage.search_frames(
+        query="Ford F150", session_id=SESSION_ID, limit=10
+    )
+    assert len(indexed) == 3
+    assert indexed[0]["display_image_path"] == "assets/demo_frames/ag-demo-001.jpg"
+    # Demo visuals are presentation-only; they must not accidentally be sent to a VLM.
+    assert indexed[0]["image_path"] is None

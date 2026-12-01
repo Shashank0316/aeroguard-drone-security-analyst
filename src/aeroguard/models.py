@@ -33,7 +33,14 @@ class FrameInput(BaseModel):
     sequence: int = Field(ge=0)
     description: str = Field(min_length=1)
     telemetry: Telemetry
-    image_path: str | None = None
+    image_path: str | None = Field(
+        default=None,
+        description="Actual source image submitted to the optional VLM analyzer.",
+    )
+    display_image_path: str | None = Field(
+        default=None,
+        description="Presentation-only image asset for the dashboard; never sent to the VLM.",
+    )
 
 
 class Detection(BaseModel):

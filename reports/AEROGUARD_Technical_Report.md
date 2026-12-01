@@ -4,7 +4,7 @@
 
 AEROGUARD is a local-first Drone Security Analyst prototype for a docked drone monitoring a fixed property. It ingests timestamped frame descriptions and telemetry, extracts structured object/activity events, indexes frames and events in SQLite, evaluates transparent security/safety rules, preserves temporal context and answers follow-up questions from indexed evidence.
 
-A deterministic sample session processes **12 frames**, stores **12 event records**, and creates **6 rule alerts**. The automated test suite contains **8 passing tests**. The two bonus capabilities are included: a one-sentence session summary and follow-up Q&A.
+A deterministic sample session processes **12 frames**, stores **12 event records**, and creates **6 rule alerts**. The dashboard now includes **12 synthetic CCTV-style illustrative stills** mapped to the sample frame IDs, plus a searchable selected-frame preview. The automated test suite contains **14 passing tests**. The two bonus capabilities are included: a one-sentence session summary and follow-up Q&A.
 
 ## Feature specification
 
@@ -31,7 +31,7 @@ flowchart TD
     L --> M
 ```
 
-The deterministic parser supports the text-described simulation required by the assignment. An optional OpenAI-compatible VLM adapter is available for actual image frames. Both paths produce the same typed detection contract. SQLite stores frames, events, alerts and context snapshots. The frame index has B-tree indexes by session/time, zone/time, entity and event type, plus SQLite FTS5 when supported. The context manager maintains a bounded recent deque and persists a snapshot after every frame. The optional LangChain agent exposes frame search, entity history, alerts and session summary tools.
+The deterministic parser supports the text-described simulation required by the assignment. The dashboard also includes 12 synthetic CCTV-style stills mapped to the corresponding simulated frame IDs. These are presentation assets only, not actual drone footage, and are not passed to the VLM. An optional OpenAI-compatible VLM adapter is available for actual image frames using a separate image input path. Both analysis paths produce the same typed detection contract. SQLite stores frames, events, alerts and context snapshots. The frame index has B-tree indexes by session/time, zone/time, entity and event type, plus SQLite FTS5 when supported. The context manager maintains a bounded recent deque and persists a snapshot after every frame. The optional LangChain agent exposes frame search, entity history, alerts and session summary tools.
 
 ## Implementation and rules
 
@@ -40,7 +40,7 @@ The deterministic parser supports the text-described simulation required by the 
 - **Repeated vehicle appearance:** same appearance-group key appears at least twice in a 24-hour window; medium severity.
 - **Telemetry threshold:** altitude exceeds a configurable 120 m prototype threshold; medium severity.
 
-Each alert contains a reason, severity, recommendation, timestamp and evidence frame IDs. Appearance-group keys are heuristic matches only, not confirmed identification. The altitude threshold is an illustrative test setting, not an aviation rule or legal limit.
+Each alert contains a reason, severity, recommendation, timestamp and evidence frame IDs. Every sample frame has a separate `display_image_path` stored in SQLite; the dashboard resolves it to a bundled asset and shows a thumbnail, timestamp, zone, description and detected objects. The separate `image_path` field remains reserved for real images submitted to the optional VLM adapter. Appearance-group keys are heuristic matches only, not confirmed identification. The altitude threshold is an illustrative test setting, not an aviation rule or legal limit.
 
 The sample session contains three blue Ford F150 sightings, a white van, a red sedan, after-hours person observations at the main gate and warehouse, stationary person observations at 23:58, 00:03 and 00:12 across midnight, a dog near the perimeter, and a telemetry threshold breach.
 
@@ -64,9 +64,9 @@ OpenAI ChatGPT assisted with problem decomposition, architecture choices, code s
 
 ## QA results
 
-**12 pytest tests passed.** Tests cover parser behavior, the mocked VLM-adapter route, stable vehicle appearance groups, frame ingestion, database indexing, truck search, zone/time queries, after-hours alerts, repeat-vehicle alerts, midnight-spanning loitering, telemetry thresholds, bounded context snapshots, summaries and analyst Q&A.
+**14 pytest tests passed.** Tests cover parser behavior, the mocked VLM-adapter route, stable vehicle appearance groups, frame ingestion, database indexing, truck search, zone/time queries, after-hours alerts, repeat-vehicle alerts, midnight-spanning loitering, telemetry thresholds, bounded context snapshots, summaries, analyst Q&A and compound multi-intent questions that return both vehicle sightings and alerts with evidence frame IDs.
 
-The CLI demo processed 12 frames and generated 6 new alerts. A deterministic scalability smoke test also processed 100, 500 and 1,000 frames at approximately 222, 223 and 212 frames/second, respectively, in one run on the development container; a 1,000-frame FTS search returned 1,000 results in about 54 ms. These are machine-specific smoke-test timings, not production or VLM throughput claims. A query for "truck" returned indexed Ford F150 frame records. The analyst query "What vehicles were seen today?" returned 5 vehicle observations across 5 frames: blue Ford F150 (3), white van (1), red sedan (1). The loitering alert fired at 00:12 on December 2, 2026, with evidence frames 6-8 and a dwell interval of approximately 14 minutes.
+The CLI demo processed 12 frames and generated 6 new alerts. A deterministic scalability smoke test also processed 100, 500 and 1,000 frames at approximately 222, 223 and 212 frames/second, respectively, in one run on the development container; a 1,000-frame FTS search returned 1,000 results in about 54 ms. These are machine-specific smoke-test timings, not production or VLM throughput claims. A query for "truck" returned indexed Ford F150 frame records. The analyst query "What vehicles were seen today?" returned 5 vehicle observations across 5 frames: blue Ford F150 (3), white van (1), red sedan (1). A compound vehicle-and-alert question returns both result categories, with alert evidence frame IDs. The loitering alert fired at 00:12 on December 2, 2026, with evidence frames 6-8 and a dwell interval of approximately 14 minutes.
 
 These tests validate deterministic logic and data flow, not real-world model precision/recall, VLM quality, latency, flight safety or false-alarm rate. A labelled footage dataset and representative hardware evaluation are required for those measurements.
 

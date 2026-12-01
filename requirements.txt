@@ -1,0 +1,24 @@
+-e .
+
+# Minimal core
+pydantic>=2.7,<3
+python-dotenv>=1.0
+
+# Dashboard
+streamlit>=1.40
+pandas>=2.2
+
+# Optional actual-image VLM adapter
+openai>=1.70,<2
+pillow>=10.0
+
+# Optional LangChain tool-calling agent
+langchain>=0.3.20,<1.0
+langchain-openai>=0.3.20,<1.0
+
+# QA
+pytest>=8.0
+pytest-cov>=5.0
+
+# Optional local video sampling
+opencv-python-headless>=4.9

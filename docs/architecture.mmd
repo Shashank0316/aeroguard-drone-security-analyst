@@ -1,0 +1,16 @@
+flowchart TD
+    A[Simulated frame descriptions + telemetry] --> B[Frame ingestion]
+    A2[Local MP4 / MOV] --> C[OpenCV frame sampler]
+    C --> D[Optional VLM image analysis]
+    B --> E[Deterministic description parser]
+    D --> F[Typed detections]
+    E --> F
+    F --> G[(SQLite frames + events)]
+    G --> H[Context manager]
+    G --> I[Explainable rules]
+    H --> J[Analyst / LangChain tools]
+    I --> K[Security and safety alerts]
+    J --> L[Follow-up Q&A + session summary]
+    G --> M[Streamlit dashboard]
+    K --> M
+    L --> M

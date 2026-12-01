@@ -1,0 +1,28 @@
+digraph AEROGUARD {
+  rankdir=TB;
+  graph [bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.42", fontname="Helvetica", label="AEROGUARD - Drone Security Analyst Architecture", labelloc=t, fontsize=18];
+  node [shape=box, style="rounded,filled", fillcolor="#F4F7FB", color="#52657A", fontname="Helvetica", fontsize=10, margin="0.16,0.11"];
+  edge [color="#52657A", arrowsize=0.75];
+  input [label="Simulated video descriptions\n+ telemetry", fillcolor="#E8F1FB"];
+  video [label="Local video file\nOpenCV frame sampler", fillcolor="#E8F1FB"];
+  vlm [label="Optional VLM adapter\n(image -> JSON detections)", fillcolor="#EDE9FE"];
+  parser [label="Deterministic parser\n(description -> detections)", fillcolor="#EDE9FE"];
+  events [label="Typed event normalization\nentities / attributes / activity", fillcolor="#EAF7F0"];
+  db [shape=cylinder, label="SQLite frame + event index\nFTS5 / timestamp / zone / entity", fillcolor="#EAF7F0"];
+  rules [label="Explainable rule engine\nafter-hours / loiter / repeat / altitude", fillcolor="#FFF4E5"];
+  context [label="Temporal context manager\nrolling window + persisted snapshots", fillcolor="#FFF4E5"];
+  agent [label="Analyst + optional LangChain tools\nsearch / history / alerts / summary", fillcolor="#F0F1FF"];
+  ui [label="Streamlit operator dashboard\ntimeline / alerts / Q&A", fillcolor="#F4F7FB"];
+  input -> parser;
+  video -> vlm;
+  parser -> events;
+  vlm -> events;
+  events -> db;
+  db -> rules;
+  db -> context;
+  context -> agent;
+  db -> agent;
+  db -> ui;
+  rules -> ui;
+  agent -> ui;
+}

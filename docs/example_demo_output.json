@@ -1,0 +1,38 @@
+{
+  "session_id": "aeroguard-demo-2026-12-01",
+  "processed_frames": 12,
+  "new_alerts": 6,
+  "summary": {
+    "session_id": "aeroguard-demo-2026-12-01",
+    "frame_count": 12,
+    "event_count": 12,
+    "alert_count": 6,
+    "unique_vehicle_groups": 3,
+    "period_start": "2026-12-01T09:00:00+05:30",
+    "period_end": "2026-12-02T15:05:00+05:30",
+    "objects": {
+      "animal": 1,
+      "person": 6,
+      "vehicle": 5
+    },
+    "zones": {
+      "Garage": 2,
+      "Loading Bay": 1,
+      "Main Gate": 6,
+      "Perimeter": 1,
+      "Warehouse": 1,
+      "Yard": 1
+    },
+    "important_observations": [
+      "MEDIUM: Repeated vehicle appearance detected at 2026-12-01T09:05:00+05:30",
+      "HIGH: Person detected in restricted zone after hours at 2026-12-01T22:45:00+05:30",
+      "HIGH: Person detected in restricted zone after hours at 2026-12-02T00:03:00+05:30",
+      "HIGH: Possible loitering detected at 2026-12-02T00:12:00+05:30",
+      "HIGH: Person detected in restricted zone after hours at 2026-12-02T01:10:00+05:30",
+      "person: 6 observation(s)",
+      "vehicle: 5 observation(s)",
+      "animal: 1 observation(s)"
+    ],
+    "one_sentence_summary": "Across 12 indexed frames, AEROGUARD recorded 12 object/activity events, including 3 distinct vehicle appearance group(s) and 6 person observation(s), and generated 6 security/safety alert(s)."
+  }
+}

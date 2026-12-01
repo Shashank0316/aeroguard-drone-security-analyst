@@ -20,6 +20,9 @@ from reportlab.platypus import (
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports" / "AEROGUARD_Technical_Report.pdf"
+STATIC_OUT = ROOT / "static" / "AEROGUARD_Technical_Report.pdf"
+PUBLIC_APP_URL = "https://aeroguard-drone-security-analyst.streamlit.app"
+PUBLIC_REPORT_URL = f"{PUBLIC_APP_URL}/app/static/AEROGUARD_Technical_Report.pdf"
 
 INK = colors.HexColor("#192231")
 MUTED = colors.HexColor("#627086")
@@ -156,7 +159,7 @@ summary = [
     ["Search", "Retrieval by object/description, zone, type and date; SQLite FTS5 when available"],
     ["Context and Q&A", "Bounded recent context, persisted snapshots, one-sentence summary and follow-up answers"],
     ["Visual evidence UI", "12 synthetic display-only stills mapped to frame IDs; not camera footage or VLM output"],
-    ["Automated QA", "14 pytest tests passed"],
+    ["Automated QA", "21 pytest tests passed"],
 ]
 story += [make_table(summary, [43 * mm, 131 * mm]), Spacer(1, 7 * mm)]
 callout = Table([[P("Evidence-first design: the system keeps observed frame records, appearance-based grouping and rule interpretation separate. Similar appearance is not identity verification. Alerts are decision-support signals and require human review.", "CalloutX")]], colWidths=[174 * mm])
@@ -256,11 +259,11 @@ story += [make_table(assumptions, [34 * mm, 140 * mm]), Spacer(1, 3 * mm),
 # PAGE 5 - QA and benchmark
 story += [P("5. Quality Assurance and Scalability", "H1X"),
           P("Automated tests", "H2X"),
-          P("The final release passed 14 pytest tests covering parser behavior, VLM adapter contract, frame ingestion, SQLite persistence/search, zone/time filters, after-hours alerts, repeated vehicle appearance, midnight-spanning loitering, telemetry thresholds, bounded context, summary generation, analyst follow-ups, compound questions and separation of synthetic display assets from VLM inputs.", "BodyX"),
+          P("The final release passed 21 pytest tests covering parser behavior, VLM adapter contract, frame ingestion, SQLite persistence/search, zone/time filters, after-hours alerts, repeated vehicle appearance, midnight-spanning loitering, telemetry thresholds, bounded context, summary generation, analyst follow-ups, compound questions, separation of synthetic display assets from VLM inputs and absolute public PDF URL construction.", "BodyX"),
           P("Validation results", "H2X")]
 qa = [
     ["Validation", "Observed result"],
-    ["pytest", "14 passed"],
+    ["pytest", "21 passed"],
     ["Python compile check", "dashboard.py, package modules and scripts compile successfully"],
     ["CLI demo", "12 frames processed, 12 event rows and 6 new alerts"],
     ["SQLite frame search", "Ford F150 query returns the three relevant sample frame rows"],
@@ -271,9 +274,9 @@ story += [make_table(qa, [42 * mm, 132 * mm]), Spacer(1, 4 * mm),
           P("Deterministic scalability smoke test", "H2X")]
 bench = [
     ["Frames", "Ingestion (frames/s)", "Search results", "Search (ms)", "Summary (ms)"],
-    ["100", "231.8", "100", "1.97", "0.86"],
-    ["500", "202.9", "500", "62.49", "1.39"],
-    ["1,000", "218.8", "1,000", "49.89", "1.66"],
+    ["100", "247.0", "100", "2.29", "1.02"],
+    ["500", "235.6", "500", "64.36", "1.68"],
+    ["1,000", "230.0", "1,000", "52.81", "1.64"],
 ]
 story += [make_table(bench, [24 * mm, 39 * mm, 31 * mm, 35 * mm, 35 * mm]), Spacer(1, 4 * mm),
           P("These are single-run development-container timings from deterministic synthetic data. They exclude VLM inference, image decoding, network/telemetry ingestion and concurrent users. They demonstrate a repeatable scale-check path and not a production capacity guarantee.", "SmallX"),
@@ -298,16 +301,16 @@ story += [P("For actual image analysis, select permitted real footage and use th
 # PAGE 7 - UI, deployment, handoff and next steps
 story += [P("6. Dashboard Design and Deployment", "H1X"),
           P("User-interface design", "H2X"),
-          P("The final dashboard uses a dark navy theme with lilac/cyan accents, rounded surfaces, layered backgrounds and softened borders. Hover states give pointer feedback, and modern browsers progressively fade major sections into view as the user scrolls; reduced-motion preferences disable these effects. Native Streamlit widgets remain responsible for search, filters, charts, tables, context inspection and report download.", "BodyX"),
+          P("The final dashboard uses a dark navy theme with lilac/cyan accents, rounded surfaces, layered backgrounds and softened borders. Extra top safe-area spacing keeps the first panel clear of Streamlit Community Cloud's floating toolbar; border-box sizing and width constraints reduce clipped edges. Hover states give pointer feedback, and modern browsers progressively fade major sections into view as the user scrolls; reduced-motion preferences disable these effects. The PDF opens through an absolute st.link_button URL to avoid a relative path inheriting the internal /~/+/ route. Native Streamlit widgets remain responsible for search, filters, charts, tables, context inspection and report download.", "BodyX"),
           P("Deployment sequence", "H2X"),
           bullet("Push the project contents to the private GitHub repository; keep credentials, local databases and the confidential source assignment PDF out of Git."),
           bullet("Invite assignments@flytbase.com as a GitHub collaborator and confirm access."),
           bullet("Connect GitHub to Streamlit Community Cloud, create an app from the private repository, choose branch main and entrypoint dashboard.py, select Python 3.11 and deploy."),
-          bullet("Validate the build, run/reset the 12-frame sample, test search and Q&A, and verify the report-download control."),
+          bullet("Validate the build, run/reset the 12-frame sample, test search and follow-up questions, and verify the report-download control."),
           bullet("Keep GitHub private. If the submission portal requires anyone-with-the-link access, set the Streamlit app sharing setting to public independently of repository visibility and verify in an incognito browser."),
           P("The detailed ordered steps and official Streamlit links are in DEPLOY_STREAMLIT_CLOUD.md. The deployed app URL, not localhost, belongs in the Deployed Assignment Link field.", "BodyX"),
           P("Documentation and submission links", "H2X"),
-          P("The project README, feature specification, architecture diagram/source, QA plan, AI-assisted development notes and this PDF are included in the repository. The PDF is mirrored under static/ and Streamlit static serving is enabled. After making the app public, the direct documentation URL is https://<your-app>.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf; verify it in an incognito browser before entering it in the portal. Google Drive with Anyone-with-the-link / Viewer access is a fallback if the static route is unavailable.", "BodyX"),
+          P("The project README, feature specification, architecture diagram/source, QA plan, AI-assisted development notes and this PDF are included in the repository. The PDF is mirrored under static/ and Streamlit static serving is enabled. The dashboard exposes the public PDF using an absolute link_button URL (not a relative Markdown URL), preventing Streamlit Community Cloud's internal /~/+/ route from being accidentally prefixed. The configured Documentation Link is " + PUBLIC_REPORT_URL + ". Open it in an incognito browser after deployment and verify that the PDF loads before entering it in the portal. If the app subdomain changes, update AEROGUARD_PUBLIC_APP_URL and regenerate the report.", "BodyX"),
           P("Demo video / voiceover reference", "H2X"),
           P("Recording URL(s): to be added after the candidate records the required screen recording(s) with their own voiceover. The recording should show frame processing, frame descriptions and gallery, context summary, analyst recommendations, indexed search, alert evidence, the scalability test and innovative features. Grant the evaluator view access and reference the actual video URL(s) in the report/email before submission.", "BodyX"),
           P("Limitations and future work", "H2X"),
@@ -315,10 +318,14 @@ story += [P("6. Dashboard Design and Deployment", "H1X"),
           bullet("Add real telemetry transport, camera clock synchronization, object-track lifecycle management and duplicate-event handling."),
           bullet("Add semantic retrieval only if exact/FTS retrieval becomes insufficient; add encryption, RBAC, audit logs, privacy governance and data retention before production."),
           P("Conclusion", "H2X"),
-          P("AEROGUARD demonstrates a reproducible path from timestamped observations and telemetry to searchable frame evidence, deterministic alerts, temporal context and analyst Q&A. Its main engineering principle is to keep evidence and alert decisions explicit while using VLM and LangChain components as optional intelligence layers. The prototype is suitable for evaluation and is not a production security or flight-safety system.", "BodyX"),
+          P("AEROGUARD demonstrates a reproducible path from timestamped observations and telemetry to searchable frame evidence, deterministic alerts, temporal context and analyst follow-up questions. Its main engineering principle is to keep evidence and alert decisions explicit while using VLM and LangChain components as optional intelligence layers. The prototype is suitable for evaluation and is not a production security or flight-safety system.", "BodyX"),
           Spacer(1, 2 * mm),
           P("Official Streamlit guidance: docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy and docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app.", "SmallX")]
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
+STATIC_OUT.parent.mkdir(parents=True, exist_ok=True)
 doc.build(story, onFirstPage=footer, onLaterPages=footer)
+# Keep the report download and publicly served static PDF byte-for-byte identical.
+STATIC_OUT.write_bytes(OUT.read_bytes())
 print(OUT)
+print(STATIC_OUT)

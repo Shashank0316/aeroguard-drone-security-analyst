@@ -29,8 +29,8 @@ This checklist follows the submission fields and requirements in the assignment.
 - [ ] Architecture diagram and design artifacts are included in `docs/`.
 - [ ] Testing documentation includes scenarios, expected results and scalability measurements.
 - [ ] PDF report is included at `reports/AEROGUARD_Technical_Report.pdf`.
-- [ ] Preferred Documentation Link: `https://<your-custom-subdomain>.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf` (static serving is enabled and the report is committed under `static/`). Open this URL in an incognito browser and confirm the PDF loads. Use a Google Drive Anyone-with-the-link / Viewer URL only as a fallback.
-- [ ] Verify the direct PDF route in a signed-out/incognito browser. If the route is unavailable, upload the PDF to Google Drive and set General access to **Anyone with the link — Viewer**.
+- [ ] Preferred Documentation Link: `https://aeroguard-drone-security-analyst.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf` (static serving is enabled and the report is committed under `static/`). The dashboard uses an absolute `st.link_button` URL to prevent Community Cloud's internal `/~/+/` path from being prefixed. Open this exact URL in an incognito browser and confirm the PDF loads. Never submit a URL containing `/~/+/`.
+- [ ] Verify the direct PDF route in a signed-out/incognito browser. If the absolute route is unavailable, upload the PDF to Google Drive and set General access to **Anyone with the link — Viewer**.
 
 ## 4. Videos — mandatory, candidate-recorded
 
@@ -51,7 +51,7 @@ This checklist follows the submission fields and requirements in the assignment.
 |---|---|
 | Deployed Assignment Link | Actual public `https://...streamlit.app` URL from the live app. Never use localhost. |
 | Assignment Submission Git Repo Link | Private GitHub repository URL. Confirm the FlytBase collaborator has access. |
-| Assignment Submission Documentation Link | `https://<your-app>.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf`, after public/incognito verification; Google Drive Anyone/Viewer is fallback. |
+| Assignment Submission Documentation Link | `https://aeroguard-drone-security-analyst.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf`, after public/incognito verification; Google Drive Anyone/Viewer is fallback. |
 | Assignment Submission Demo Video Link | Viewable recording URL after the voiceover recording is complete. |
 
 ## 6. Final correctness checks

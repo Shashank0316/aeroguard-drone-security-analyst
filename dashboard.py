@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from aeroguard.config import settings
 from aeroguard.context import ContextManager
 from aeroguard.demo_data import SESSION_ID
 from aeroguard.langchain_agent import ask_with_langchain
+from aeroguard.public_urls import public_static_url
 from aeroguard.service import run_demo
 from aeroguard.storage import Storage
 
@@ -63,10 +65,19 @@ st.markdown(
     }
     [data-testid="stSidebar"] > div:first-child { background: transparent; }
     .block-container {
+      box-sizing: border-box;
+      width: 100%;
       max-width: 1480px;
-      padding-top: 2rem;
-      padding-bottom: 4rem;
+      /* Community Cloud's floating toolbar overlays the top of the viewport.
+         Keep the first rounded panel comfortably below it. */
+      padding-top: clamp(4.25rem, 7vh, 5rem) !important;
+      padding-bottom: 5rem !important;
+      padding-left: clamp(1rem, 2.5vw, 2.5rem);
+      padding-right: clamp(1rem, 2.5vw, 2.5rem);
+      overflow: visible;
     }
+    [data-testid="stMainBlockContainer"] { overflow: visible; scroll-padding-top: 5rem; }
+    [data-testid="stAppViewContainer"] { overflow-x: clip; }
     h1, h2, h3, h4 { letter-spacing: -0.035em; }
     h1 { font-size: clamp(2.5rem, 5vw, 4.1rem) !important; font-weight: 760 !important; }
     h2 { font-weight: 680 !important; }
@@ -79,7 +90,9 @@ st.markdown(
       border: 1px solid rgba(165, 178, 221, .20);
       border-radius: 30px;
       padding: clamp(1.35rem, 3vw, 2.55rem);
-      margin: .25rem 0 1.4rem 0;
+      box-sizing: border-box;
+      width: 100%;
+      margin: .7rem 0 1.5rem 0;
       background:
         radial-gradient(circle at 87% 18%, rgba(137, 145, 255, .24), transparent 30%),
         radial-gradient(circle at 72% 100%, rgba(70, 174, 190, .16), transparent 31%),
@@ -138,6 +151,9 @@ st.markdown(
     .st-key-daily-summary, .st-key-visual-gallery, .st-key-alerts-panel,
     .st-key-analytics-panel, .st-key-frame-index, .st-key-analyst-panel,
     .st-key-context-panel, .st-key-docs-panel {
+      box-sizing: border-box;
+      min-width: 0;
+      max-width: 100%;
       border: 1px solid var(--ag-border);
       border-radius: 24px;
       padding: 1.15rem 1.25rem;
@@ -150,7 +166,7 @@ st.markdown(
     .st-key-alerts-panel:hover, .st-key-analytics-panel:hover,
     .st-key-frame-index:hover, .st-key-analyst-panel:hover,
     .st-key-context-panel:hover, .st-key-docs-panel:hover {
-      transform: translateY(-2px);
+      transform: translateY(-1px);
       border-color: rgba(168,164,255,.32);
       box-shadow: 0 20px 48px rgba(0,0,0,.18), 0 0 28px rgba(119,130,220,.045);
     }
@@ -198,7 +214,7 @@ st.markdown(
       *, *::before, *::after { scroll-behavior:auto !important; animation:none !important; transition:none !important; }
     }
     @media (max-width: 720px) {
-      .block-container { padding-left:1rem; padding-right:1rem; }
+      .block-container { padding-top:3.75rem !important; padding-left:1rem; padding-right:1rem; }
       .ag-hero { border-radius:22px; }
       .st-key-daily-summary, .st-key-visual-gallery, .st-key-alerts-panel,
       .st-key-analytics-panel, .st-key-frame-index, .st-key-analyst-panel,
@@ -516,6 +532,7 @@ else:
             st.json(snapshot["context"] if snapshot else {})
 
     report_path = ROOT / "reports" / "AEROGUARD_Technical_Report.pdf"
+    static_report_path = ROOT / "static" / "AEROGUARD_Technical_Report.pdf"
     with st.container(key="docs-panel", border=True):
         section_heading("08 / PROJECT DOCUMENTATION", "Technical report & design notes", "Open the technical report and supporting architecture, QA and feature documentation.")
         doc_col, arch_col, test_col = st.columns(3, gap="medium")
@@ -528,10 +545,30 @@ else:
                     mime="application/pdf",
                     use_container_width=True,
                 )
-                st.markdown(
-                    "[Open the shareable PDF report](app/static/AEROGUARD_Technical_Report.pdf)",
-                    help="Direct PDF route for the submission portal's Documentation Link field when the app is public.",
-                )
+                if static_report_path.is_file():
+                    try:
+                        public_app_override = os.getenv("AEROGUARD_PUBLIC_APP_URL")
+                        try:
+                            public_app_override = st.secrets.get(
+                                "AEROGUARD_PUBLIC_APP_URL", public_app_override
+                            )
+                        except Exception:
+                            # Secrets are optional for the default configured app origin.
+                            pass
+                        report_url = public_static_url(static_report_path.name, public_app_override)
+                        st.link_button(
+                            "Open shareable PDF report",
+                            url=report_url,
+                            help="Opens the absolute public PDF URL in a new browser tab. Use this exact URL in the submission portal after public-access verification.",
+                            use_container_width=True,
+                            icon=":material/open_in_new:",
+                        )
+                        st.caption("Exact Documentation Link for the portal:")
+                        st.code(report_url, language=None)
+                    except ValueError as exc:
+                        st.error(f"The public report URL is not configured correctly: {exc}")
+                else:
+                    st.warning("The hosted static PDF is missing. The download button above remains available; redeploy with static/AEROGUARD_Technical_Report.pdf included.")
         with arch_col:
             st.markdown("**Architecture**")
             st.caption("System flow, storage design and component responsibilities are documented in docs/architecture.md.")

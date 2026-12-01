@@ -1,0 +1,5 @@
+AEROGUARD Documentation Link (verify after the v1.2.1 deployment completes)
+
+https://aeroguard-drone-security-analyst.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf
+
+The URL must open the PDF directly in a signed-out/incognito browser. Do not use a URL containing /~/+/.

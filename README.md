@@ -1,6 +1,6 @@
 # AEROGUARD — Intelligent Drone Security Analyst
 
-AEROGUARD v1.2.0 is a prototype security-analyst agent for a docked drone monitoring a fixed property. It turns timestamped frame observations and drone telemetry into structured events, a searchable SQLite frame index, explainable security/safety alerts, rolling context, a one-sentence session summary and follow-up analyst answers.
+AEROGUARD v1.2.1 is a prototype security-analyst agent for a docked drone monitoring a fixed property. It turns timestamped frame observations and drone telemetry into structured events, a searchable SQLite frame index, explainable security/safety alerts, rolling context, a one-sentence session summary and follow-up analyst answers.
 
 > **Evaluation-mode disclosure:** The default hosted scenario is deterministic and simulated. The 12 bundled CCTV-style images are synthetic presentation assets mapped to sample frame IDs. They are not footage from a drone/property, are not passed to the VLM, and are not evidence of model recognition. Actual-image analysis is a separate optional VLM path described below.
 
@@ -172,7 +172,7 @@ python -m aeroguard.cli alerts
 pytest
 ```
 
-Expected result for this release: **14 tests passed**. For coverage:
+Expected result for this release: **21 tests passed**. For coverage:
 
 ```bash
 pytest --cov=aeroguard --cov-report=term-missing
@@ -323,13 +323,13 @@ The recommended deployed application uses Streamlit Community Cloud and the priv
 6. In Streamlit **Share / App settings → Sharing**, set the app itself to public if the evaluator portal must accept an anyone-with-the-link URL. This does **not** require changing the GitHub repository from private.
 7. Open the application in an incognito/private browser window and validate the sample session, gallery, filters, Q&A and report-download button.
 
-The deployed application URL is the **Deployed Assignment Link**. Do not submit localhost. Hosted SQLite is suitable for the reproducible demo but is not durable production storage and may reset after restart/redeployment.
+The deployed application URL is the **Deployed Assignment Link**. Do not submit localhost. The PDF button uses the absolute public URL `https://aeroguard-drone-security-analyst.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf`; do not copy any URL containing `/~/+/`. Hosted SQLite is suitable for the reproducible demo but is not durable production storage and may reset after restart/redeployment.
 
 ## 13. Final handoff
 
 - Code: private GitHub repository; collaborator `assignments@flytbase.com`.
 - Deployed application: public Streamlit URL, verified in an unsigned/incognito session.
-- Documentation: use the direct hosted PDF route `https://<your-app>.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf` after the app is public and the route has been verified in an incognito browser. Static serving is enabled in `.streamlit/config.toml`, and the same report is included under `static/` and `reports/`. If the hosted route is unavailable, upload the PDF to Google Drive, set General access to **Anyone with the link — Viewer**, and use that share URL.
+- Documentation: the dashboard's **Open shareable PDF report** control uses an absolute `st.link_button` URL (never a relative Markdown link) to avoid inheriting Streamlit Community Cloud's internal `/~/+/` route. The configured URL is `https://aeroguard-drone-security-analyst.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf`. Static serving is enabled in `.streamlit/config.toml`; the identical report is kept at `reports/AEROGUARD_Technical_Report.pdf` and `static/AEROGUARD_Technical_Report.pdf`. Verify the exact URL in an incognito browser after deployment. If the app subdomain changes, set `AEROGUARD_PUBLIC_APP_URL` and regenerate the report. If the static route is unavailable, use a Google Drive PDF link with **Anyone with the link — Viewer** access.
 - Demo video: record one or more screen recordings with your own voiceover and grant view access. The video must show processing, visual frame descriptions, context summaries, analyst recommendations, scalability test and innovative features. Add the actual video URL(s) to the PDF/email before final submission.
 
 See [docs/submission_checklist.md](docs/submission_checklist.md) for the final step-by-step portal handoff.

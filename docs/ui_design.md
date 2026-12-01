@@ -23,6 +23,8 @@ The dashboard uses the supplied image only as a broad style reference: a calm da
 
 ## Accessibility and maintainability
 
+- The top content has additional safe-area spacing below Streamlit Community Cloud's floating toolbar, and surfaces use border-box sizing, width constraints and visible overflow to avoid clipped panel edges.
+- The technical report opens with an absolute `st.link_button` URL rather than a relative Markdown link, preventing the Community Cloud internal route prefix from corrupting the public PDF URL.
 - The implementation keeps Streamlit's native widgets for controls, filters, tables, charts and downloads.
 - CSS targets stable keyed container classes for major surfaces and avoids manipulating the DOM with custom JavaScript.
 - Status is expressed using text labels as well as color.

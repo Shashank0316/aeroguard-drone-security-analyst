@@ -34,7 +34,8 @@ This guide describes the deployment path used for the FlytBase evaluation protot
 
 5. Open **Advanced settings** and select **Python 3.11**.
 6. Leave Secrets empty for deterministic demo mode. Never enter example placeholder secrets or commit real credentials.
-7. Save advanced settings and select **Deploy**.
+7. If you change the Streamlit custom subdomain from the configured default, add `AEROGUARD_PUBLIC_APP_URL = "https://your-new-subdomain.streamlit.app"` under Streamlit **Manage app → Settings → Secrets**. The dashboard reads this override when constructing the PDF link.
+8. Save advanced settings and select **Deploy**.
 
 ## D. Validate the first launch
 
@@ -73,8 +74,8 @@ Do not delete and recreate the app for ordinary code updates. Python version cha
 
 - **Deployed Assignment Link:** the actual public `https://...streamlit.app` URL copied from the live app. Never use `localhost`.
 - **Git Repository Link:** `https://github.com/Shashank0316/aeroguard-drone-security-analyst` (keep private; confirm the FlytBase collaborator invitation is accepted/access works).
-- **Documentation Link (preferred):** `https://<your-app>.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf`. Static serving is enabled in `.streamlit/config.toml`, and the report is committed at `static/AEROGUARD_Technical_Report.pdf`. Replace `<your-app>` with the actual Streamlit subdomain, open the URL in an incognito browser, and confirm the PDF loads before pasting it into the portal.
-- **Documentation Link (fallback):** upload `reports/AEROGUARD_Technical_Report.pdf` to Google Drive, set General access to **Anyone with the link — Viewer**, and paste the resulting share URL if the static route is unavailable.
+- **Documentation Link (preferred):** `https://aeroguard-drone-security-analyst.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf`. Static serving is enabled in `.streamlit/config.toml`, and the report is committed at `static/AEROGUARD_Technical_Report.pdf`. The dashboard uses `st.link_button` with this absolute URL; do not use a relative Markdown link because Community Cloud can resolve it beneath its internal `/~/+/` route. Do not submit a URL containing `/~/+/`. Open the exact URL in an incognito browser and confirm the PDF loads before pasting it into the portal. If the app subdomain changes, set `AEROGUARD_PUBLIC_APP_URL` and update the URL in the report.
+- **Documentation Link (fallback):** upload `reports/AEROGUARD_Technical_Report.pdf` to Google Drive, set General access to **Anyone with the link — Viewer**, and paste the resulting share URL only if the verified absolute static route is unavailable.
 - **Demo Video Link:** add after recording the screen capture(s) with your own voiceover and enabling viewer access.
 
 ## H. Operational caveats

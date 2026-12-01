@@ -2,7 +2,7 @@
 
 ## Automated test suite
 
-The final release contains **14 automated pytest tests**. Run them from the project root:
+The final release contains **21 automated pytest tests**. Run them from the project root:
 
 ```bash
 pytest
@@ -22,6 +22,7 @@ pytest
 | Analyst Q&A | Vehicle, alert, summary and compound vehicle-plus-alert questions return evidence-grounded sections. |
 | VLM adapter contract | A mocked VLM response follows the typed detection path and records provider metadata. This is a mocked contract test, not a live inference benchmark. |
 | Visual asset separation | `display_image_path` is stored separately from `image_path`; bundled synthetic gallery images are not sent to the VLM. |
+| Public PDF URL | Report URL builder produces an absolute root-level `/app/static/` URL and rejects unsafe paths; it does not generate Community Cloud's internal `/~/+/` prefix. |
 
 ## Reproducible sample scenario
 
@@ -82,12 +83,12 @@ Latest recorded run in the development container:
 
 | Frames | Ingestion throughput | Search results | Search latency | Summary latency |
 |---:|---:|---:|---:|---:|
-| 100 | 231.8 frames/s | 100 | 1.97 ms | 0.86 ms |
-| 500 | 202.9 frames/s | 500 | 62.49 ms | 1.39 ms |
-| 1,000 | 218.8 frames/s | 1,000 | 49.89 ms | 1.66 ms |
+| 100 | 247.0 frames/s | 100 | 2.29 ms | 1.02 ms |
+| 500 | 235.6 frames/s | 500 | 64.36 ms | 1.68 ms |
+| 1,000 | 230.0 frames/s | 1,000 | 52.81 ms | 1.64 ms |
 
 The script uses isolated temporary SQLite databases, deterministic generated observations, full-text lookup and SQL aggregate summary. Values are single-run, machine/filesystem-dependent smoke-test measurements. They exclude VLM inference, image decoding, live drone transport and concurrent users. They are not production capacity claims. Raw results are in `docs/scalability_results.json`.
 
 ## Validation boundary
 
-The 14 tests, CLI simulation and deterministic benchmark validate parsing contracts, storage/indexing, deterministic alert logic, context, Q&A and presentation-asset separation. They do **not** validate real-world VLM precision/recall, model hallucination rate, image-model latency, flight safety, camera/telemetry synchronization or false-alarm rate. Those require a labelled real-footage dataset and representative deployment hardware.
+The 21 tests, CLI simulation and deterministic benchmark validate parsing contracts, storage/indexing, deterministic alert logic, context, Q&A, presentation-asset separation and the absolute public-PDF URL builder. They do **not** validate real-world VLM precision/recall, model hallucination rate, image-model latency, flight safety, camera/telemetry synchronization or false-alarm rate. Those require a labelled real-footage dataset and representative deployment hardware.

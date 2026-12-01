@@ -3,8 +3,8 @@
   "environment": "development container; single run; timings are machine/filesystem dependent",
   "includes_vlm_inference": false,
   "results": [
-    {"frames": 100, "events": 100, "alerts": 1, "ingestion_seconds": 0.431, "frames_per_second": 231.8, "truck_search_results": 100, "truck_search_ms": 1.97, "summary_ms": 0.86},
-    {"frames": 500, "events": 500, "alerts": 1, "ingestion_seconds": 2.464, "frames_per_second": 202.9, "truck_search_results": 500, "truck_search_ms": 62.49, "summary_ms": 1.39},
-    {"frames": 1000, "events": 1000, "alerts": 1, "ingestion_seconds": 4.571, "frames_per_second": 218.8, "truck_search_results": 1000, "truck_search_ms": 49.89, "summary_ms": 1.66}
+    {"frames": 100, "events": 100, "alerts": 1, "ingestion_seconds": 0.405, "frames_per_second": 247.0, "truck_search_results": 100, "truck_search_ms": 2.29, "summary_ms": 1.02},
+    {"frames": 500, "events": 500, "alerts": 1, "ingestion_seconds": 2.122, "frames_per_second": 235.6, "truck_search_results": 500, "truck_search_ms": 64.36, "summary_ms": 1.68},
+    {"frames": 1000, "events": 1000, "alerts": 1, "ingestion_seconds": 4.348, "frames_per_second": 230.0, "truck_search_results": 1000, "truck_search_ms": 52.81, "summary_ms": 1.64}
   ]
 }

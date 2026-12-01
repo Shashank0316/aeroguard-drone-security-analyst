@@ -4,7 +4,7 @@
 
 AEROGUARD is a prototype Drone Security Analyst Agent for a docked drone monitoring a fixed property. It ingests timestamped frame observations and telemetry, extracts structured object/activity events, indexes frames and events in SQLite, evaluates explainable security/safety rules, preserves bounded temporal context and answers follow-up questions from indexed evidence.
 
-The deterministic sample processes **12 frames**, writes **12 event records** and generates **6 alerts**. The dashboard includes a 12-image synthetic visual gallery, selected-frame preview, searchable frame index, filters by zone/type/date, analyst Q&A, context inspection and a PDF report download. The automated suite passes **14 tests**. A deterministic 100/500/1,000-frame smoke test was run and its measured values are recorded in `docs/scalability_results.json`.
+The deterministic sample processes **12 frames**, writes **12 event records** and generates **6 alerts**. The dashboard includes a 12-image synthetic visual gallery, selected-frame preview, searchable frame index, filters by zone/type/date, analyst Q&A, context inspection and a PDF report download. The automated suite passes **21 tests**. A deterministic 100/500/1,000-frame smoke test was run and its measured values are recorded in `docs/scalability_results.json`.
 
 The image gallery is a presentation layer only: the synthetic stills are not real drone footage and are not VLM outputs. The optional VLM adapter accepts genuine images via the separate `image_path` field. Actual external VLM inference was not run during this deterministic validation.
 
@@ -49,7 +49,7 @@ OpenAI ChatGPT assisted with assignment decomposition, architecture and feature 
 
 ## QA results
 
-**14 pytest tests passed.** They cover parsing, the mocked VLM contract, frame ingestion, SQLite indexing/search, zone/time filters, after-hours presence, repeat appearance, midnight loitering, telemetry thresholds, bounded context, summary generation, analyst Q&A, compound intents and separation of display assets from VLM inputs.
+**21 pytest tests passed.** They cover parsing, the mocked VLM contract, frame ingestion, SQLite indexing/search, zone/time filters, after-hours presence, repeat appearance, midnight loitering, telemetry thresholds, bounded context, summary generation, analyst Q&A, compound intents, separation of display assets from VLM inputs and absolute public PDF link generation.
 
 The CLI sample returned 12 frames, 12 event rows and 6 alerts. The vehicle analyst query returned 5 vehicle observations across 5 frames: blue Ford F150 (3), white van (1), red sedan (1). The compound question returns both vehicle observations and alert details/evidence. The loitering alert fired at 00:12 on December 2, 2026, with evidence frames 006-008 and approximately 14 minutes of stationary observations.
 
@@ -57,9 +57,9 @@ Latest development-container benchmark:
 
 | Frames | Throughput | Search results | Search latency | Summary latency |
 |---:|---:|---:|---:|---:|
-| 100 | 231.8 frames/s | 100 | 1.97 ms | 0.86 ms |
-| 500 | 202.9 frames/s | 500 | 62.49 ms | 1.39 ms |
-| 1,000 | 218.8 frames/s | 1,000 | 49.89 ms | 1.66 ms |
+| 100 | 247.0 frames/s | 100 | 2.29 ms | 1.02 ms |
+| 500 | 235.6 frames/s | 500 | 64.36 ms | 1.68 ms |
+| 1,000 | 230.0 frames/s | 1,000 | 52.81 ms | 1.64 ms |
 
 This is a single-run deterministic smoke test. It excludes VLM inference, live video transport and concurrent users. It is not a production throughput claim.
 
@@ -68,6 +68,8 @@ This is a single-run deterministic smoke test. It excludes VLM inference, live v
 The final UI uses a dark navy/lilac visual system, rounded containers, softened borders, subtle hover lift and scroll-reveal animation with reduced-motion support. Streamlit native widgets are retained for filters, tables, charts and report download.
 
 The private GitHub repository is deployed to Streamlit Community Cloud using branch `main`, entrypoint `dashboard.py` and Python 3.11. Keep the GitHub repository private and add `assignments@flytbase.com` as a collaborator. If the submission portal requires public link access, change the Streamlit app's sharing visibility independently while leaving the repository private. Validate the deployed link in an incognito browser. See `DEPLOY_STREAMLIT_CLOUD.md` for exact steps.
+
+The dashboard's **Open shareable PDF report** control now uses an absolute `st.link_button` target rather than a relative Markdown URL. This prevents Community Cloud's internal `/~/+/` route from being prepended to the PDF path. Configured documentation URL: `https://aeroguard-drone-security-analyst.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf`. The same PDF is copied to `static/` each time `scripts/generate_report.py` runs.
 
 ## Video and voiceover references
 

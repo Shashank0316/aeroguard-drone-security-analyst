@@ -1,18 +1,19 @@
 digraph AEROGUARD {
   rankdir=TB;
-  graph [bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.42", fontname="Helvetica", label="AEROGUARD - Drone Security Analyst Architecture", labelloc=t, fontsize=18];
-  node [shape=box, style="rounded,filled", fillcolor="#F4F7FB", color="#52657A", fontname="Helvetica", fontsize=10, margin="0.16,0.11"];
-  edge [color="#52657A", arrowsize=0.75];
-  input [label="Simulated video descriptions\n+ telemetry", fillcolor="#E8F1FB"];
-  video [label="Local video file\nOpenCV frame sampler", fillcolor="#E8F1FB"];
-  vlm [label="Optional VLM adapter\n(image -> JSON detections)", fillcolor="#EDE9FE"];
-  parser [label="Deterministic parser\n(description -> detections)", fillcolor="#EDE9FE"];
-  events [label="Typed event normalization\nentities / attributes / activity", fillcolor="#EAF7F0"];
-  db [shape=cylinder, label="SQLite frame + event index\nFTS5 / timestamp / zone / entity", fillcolor="#EAF7F0"];
-  rules [label="Explainable rule engine\nafter-hours / loiter / repeat / altitude", fillcolor="#FFF4E5"];
-  context [label="Temporal context manager\nrolling window + persisted snapshots", fillcolor="#FFF4E5"];
-  agent [label="Analyst + optional LangChain tools\nsearch / history / alerts / summary", fillcolor="#F0F1FF"];
-  ui [label="Streamlit operator dashboard\ntimeline / alerts / Q&A", fillcolor="#F4F7FB"];
+  graph [bgcolor="#0B1019", pad="0.34", nodesep="0.34", ranksep="0.45", fontname="Helvetica", label="AEROGUARD - Drone Security Analyst Architecture", labelloc=t, fontsize=18, fontcolor="#E8ECF7"];
+  node [shape=box, style="rounded,filled", fillcolor="#182437", color="#536783", fontcolor="#E8ECF7", fontname="Helvetica", fontsize=10, margin="0.16,0.11"];
+  edge [color="#8E9BB5", fontcolor="#AAB6CB", arrowsize=0.75, penwidth=1.15];
+  input [label="Simulated frame descriptions\n+ timestamped telemetry", fillcolor="#1D3049", color="#6A8AB8"];
+  video [label="Permitted local video\nOpenCV frame sampler", fillcolor="#1D3049", color="#6A8AB8"];
+  vlm [label="Optional VLM adapter\n(genuine image -> JSON detections)", fillcolor="#282747", color="#8E84C9"];
+  parser [label="Deterministic description parser\n(text -> typed detections)", fillcolor="#282747", color="#8E84C9"];
+  events [label="Typed event normalization\nentities / attributes / activity", fillcolor="#193A36", color="#65AA91"];
+  db [shape=cylinder, label="SQLite frame + event index\nFTS5 / timestamp / zone / entity", fillcolor="#193A36", color="#65AA91"];
+  rules [label="Explainable rule engine\nafter-hours / loiter / repeat / altitude", fillcolor="#3A3022", color="#B9975B"];
+  context [label="Temporal context manager\nbounded window + persisted snapshots", fillcolor="#3A3022", color="#B9975B"];
+  agent [label="Evidence-grounded analyst\n+ optional LangChain tools", fillcolor="#292943", color="#8E84C9"];
+  ui [label="Streamlit security workspace\nmetrics / gallery / alerts / search / Q&A", fillcolor="#1D3049", color="#6A8AB8"];
+  display [label="12 synthetic display-only stills\n(not VLM input)", fillcolor="#342C42", color="#A58DBB"];
   input -> parser;
   video -> vlm;
   parser -> events;
@@ -25,4 +26,5 @@ digraph AEROGUARD {
   db -> ui;
   rules -> ui;
   agent -> ui;
+  display -> ui [style=dashed, label="presentation only"];
 }

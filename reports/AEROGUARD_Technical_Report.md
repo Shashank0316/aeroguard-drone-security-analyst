@@ -1,79 +1,78 @@
-# AEROGUARD - Technical Approach and Prototype Report
+# AEROGUARD — Technical Approach and Prototype Report
 
 ## Executive summary
 
-AEROGUARD is a local-first Drone Security Analyst prototype for a docked drone monitoring a fixed property. It ingests timestamped frame descriptions and telemetry, extracts structured object/activity events, indexes frames and events in SQLite, evaluates transparent security/safety rules, preserves temporal context and answers follow-up questions from indexed evidence.
+AEROGUARD is a prototype Drone Security Analyst Agent for a docked drone monitoring a fixed property. It ingests timestamped frame observations and telemetry, extracts structured object/activity events, indexes frames and events in SQLite, evaluates explainable security/safety rules, preserves bounded temporal context and answers follow-up questions from indexed evidence.
 
-A deterministic sample session processes **12 frames**, stores **12 event records**, and creates **6 rule alerts**. The dashboard now includes **12 synthetic CCTV-style illustrative stills** mapped to the sample frame IDs, plus a searchable selected-frame preview. The automated test suite contains **14 passing tests**. The two bonus capabilities are included: a one-sentence session summary and follow-up Q&A.
+The deterministic sample processes **12 frames**, writes **12 event records** and generates **6 alerts**. The dashboard includes a 12-image synthetic visual gallery, selected-frame preview, searchable frame index, filters by zone/type/date, analyst Q&A, context inspection and a PDF report download. The automated suite passes **14 tests**. A deterministic 100/500/1,000-frame smoke test was run and its measured values are recorded in `docs/scalability_results.json`.
+
+The image gallery is a presentation layer only: the synthetic stills are not real drone footage and are not VLM outputs. The optional VLM adapter accepts genuine images via the separate `image_path` field. Actual external VLM inference was not run during this deterministic validation.
 
 ## Feature specification
 
-AEROGUARD helps a property owner review daily drone surveillance by turning observations and telemetry into searchable records, explainable alerts and a concise activity summary. Key requirements are (1) index each frame with time, zone, telemetry and detections, (2) generate rule-based alerts with evidence links, and (3) maintain context and answer follow-up questions across a session.
+AEROGUARD helps property owners review daily surveillance by turning timestamped observations and telemetry into searchable records, explainable alerts and a concise activity summary.
+
+Three key requirements:
+1. Index every frame with timestamp, source ID, zone, telemetry, description and structured detections; support object, zone and time search.
+2. Evaluate deterministic alert rules and attach severity, explanation, recommendation and evidence frame IDs.
+3. Maintain bounded context, persist snapshots, summarize the session and answer follow-up questions from indexed history.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    A[Simulated frame descriptions + telemetry] --> B[Frame ingestion]
-    A2[Local video file] --> C[OpenCV frame sampler]
-    C --> D[Optional VLM image analysis]
-    B --> E[Deterministic description parser]
-    D --> F[Typed detections]
-    E --> F
-    F --> G[(SQLite frame + event index)]
-    G --> H[Temporal context manager]
-    G --> I[Explainable rules]
-    H --> J[Analyst / LangChain tools]
-    I --> K[Security and safety alerts]
-    J --> L[Follow-up Q&A + session summary]
-    G --> M[Streamlit dashboard]
-    K --> M
-    L --> M
-```
+See `docs/architecture.md`, `docs/architecture.mmd` and `docs/architecture.png`. Both deterministic parsing and optional real-image VLM analysis produce the same typed detection contract. SQLite stores frames, events, alerts and context snapshots. The rule engine persists explainable alerts. The context manager and evidence-grounded analyst support session-wide questions. The Streamlit dashboard is the operator/evaluator review layer.
 
-The deterministic parser supports the text-described simulation required by the assignment. The dashboard also includes 12 synthetic CCTV-style stills mapped to the corresponding simulated frame IDs. These are presentation assets only, not actual drone footage, and are not passed to the VLM. An optional OpenAI-compatible VLM adapter is available for actual image frames using a separate image input path. Both analysis paths produce the same typed detection contract. SQLite stores frames, events, alerts and context snapshots. The frame index has B-tree indexes by session/time, zone/time, entity and event type, plus SQLite FTS5 when supported. The context manager maintains a bounded recent deque and persists a snapshot after every frame. The optional LangChain agent exposes frame search, entity history, alerts and session summary tools.
+## Implementation and alert logic
 
-## Implementation and rules
+- After-hours person presence: person-like observation in a configured restricted zone from 22:00 to 05:00; high severity.
+- Possible loitering: stationary observations for the same appearance group in one restricted zone span at least 10 minutes; high severity.
+- Repeated vehicle appearance: an appearance-group key appears at least twice in a 24-hour window; medium severity.
+- Telemetry threshold: reported altitude exceeds the configurable 120 m prototype threshold; medium severity.
 
-- **After-hours presence:** person-like observation in a configured restricted zone between 22:00 and 05:00; high severity.
-- **Possible loitering:** stationary observations for the same appearance group in a restricted zone span at least 10 minutes; high severity.
-- **Repeated vehicle appearance:** same appearance-group key appears at least twice in a 24-hour window; medium severity.
-- **Telemetry threshold:** altitude exceeds a configurable 120 m prototype threshold; medium severity.
-
-Each alert contains a reason, severity, recommendation, timestamp and evidence frame IDs. Every sample frame has a separate `display_image_path` stored in SQLite; the dashboard resolves it to a bundled asset and shows a thumbnail, timestamp, zone, description and detected objects. The separate `image_path` field remains reserved for real images submitted to the optional VLM adapter. Appearance-group keys are heuristic matches only, not confirmed identification. The altitude threshold is an illustrative test setting, not an aviation rule or legal limit.
-
-The sample session contains three blue Ford F150 sightings, a white van, a red sedan, after-hours person observations at the main gate and warehouse, stationary person observations at 23:58, 00:03 and 00:12 across midnight, a dog near the perimeter, and a telemetry threshold breach.
+Each alert includes a timestamp, reason, severity, recommendation and evidence frame IDs. The altitude threshold is only a demo setting. Appearance groups are not verified identities.
 
 ## Model and tool decisions
 
-The optional image adapter is configured for an OpenAI-compatible vision endpoint with Qwen2.5-VL as its default model name. A generative VLM is selected because the desired output combines a natural-language frame description and structured event fields. CLIP is useful for image/text similarity or candidate classification, but additional logic would be needed for narrative generation. A BLIP-style captioner could produce captions, but structured event extraction would remain a separate step. No comparative model benchmark was run.
+The optional VLM adapter is configured for an OpenAI-compatible vision endpoint with Qwen2.5-VL as its default model identifier. A generative VLM is a suitable design choice because the desired output includes a natural-language frame description and structured detections. CLIP is useful for image/text similarity and candidate ranking but would need a generation/extraction stage for narratives. A BLIP-style captioner can caption images but still requires structured event extraction. No comparative model benchmark was run.
 
-LangChain is an optional tool-calling layer, not the source of alert decisions. Its tools retrieve indexed facts and the model is instructed to distinguish observations from inferences, avoid identity claims and recommend human review. A deterministic fallback remains available if the LLM endpoint is not configured.
+The optional LangChain tool-calling agent exposes bounded tools for frame search, entity history, alerts and session summary. It is an analyst interface over indexed evidence, not the alert authority. The deterministic fallback remains available without a configured external model.
 
-OpenAI ChatGPT assisted with problem decomposition, architecture choices, code scaffolding, data contracts, rule and QA design, and documentation. The implementation was modularized and locally validated. One important refinement was to count only stationary observations for loitering, while repeat-vehicle alerts use cautious "similar-looking" wording and evidence links.
+OpenAI ChatGPT assisted with assignment decomposition, architecture and feature planning, schema/module scaffolding, rule and QA scenario drafting, compound-question review, UI polish and documentation. Image generation created 12 synthetic presentation stills. The iterative workflow kept display images separate from actual VLM inputs, alert rules deterministic and appearance grouping cautious. The candidate should read and understand the code and validation boundaries before submitting or discussing the prototype.
 
 ## Assumptions
 
-- The default input is text descriptions simulating video frames, as permitted by the assignment; telemetry is structured and timestamped.
-- Demo timestamps use Asia/Kolkata (+05:30).
-- Property zones are illustrative: Main Gate, Garage, Loading Bay, Warehouse, Perimeter and Yard.
-- Loitering threshold is 10 minutes; repeated sightings are grouped over 24 hours.
-- Vehicle/person associations use visible attributes and are not reliable identity verification.
-- The 120 m telemetry threshold is a configurable prototype value only.
-- Live drone control, dispatch, face recognition and license-plate OCR are out of scope.
+- Simulated frame descriptions and structured telemetry are the deterministic baseline, as explicitly permitted by the assignment.
+- Sample timestamps are timezone-aware Asia/Kolkata (+05:30).
+- Main Gate, Garage, Loading Bay, Warehouse, Perimeter and Yard are illustrative zones.
+- Loitering uses a 10-minute stationary threshold; repeated appearance uses a 24-hour window.
+- The default 120 m threshold is a configurable test value, not an aviation or regulatory limit.
+- No live drone control, RTSP ingestion, face recognition, license-plate OCR, dispatch or automated enforcement is included.
 
 ## QA results
 
-**14 pytest tests passed.** Tests cover parser behavior, the mocked VLM-adapter route, stable vehicle appearance groups, frame ingestion, database indexing, truck search, zone/time queries, after-hours alerts, repeat-vehicle alerts, midnight-spanning loitering, telemetry thresholds, bounded context snapshots, summaries, analyst Q&A and compound multi-intent questions that return both vehicle sightings and alerts with evidence frame IDs.
+**14 pytest tests passed.** They cover parsing, the mocked VLM contract, frame ingestion, SQLite indexing/search, zone/time filters, after-hours presence, repeat appearance, midnight loitering, telemetry thresholds, bounded context, summary generation, analyst Q&A, compound intents and separation of display assets from VLM inputs.
 
-The CLI demo processed 12 frames and generated 6 new alerts. A deterministic scalability smoke test also processed 100, 500 and 1,000 frames at approximately 222, 223 and 212 frames/second, respectively, in one run on the development container; a 1,000-frame FTS search returned 1,000 results in about 54 ms. These are machine-specific smoke-test timings, not production or VLM throughput claims. A query for "truck" returned indexed Ford F150 frame records. The analyst query "What vehicles were seen today?" returned 5 vehicle observations across 5 frames: blue Ford F150 (3), white van (1), red sedan (1). A compound vehicle-and-alert question returns both result categories, with alert evidence frame IDs. The loitering alert fired at 00:12 on December 2, 2026, with evidence frames 6-8 and a dwell interval of approximately 14 minutes.
+The CLI sample returned 12 frames, 12 event rows and 6 alerts. The vehicle analyst query returned 5 vehicle observations across 5 frames: blue Ford F150 (3), white van (1), red sedan (1). The compound question returns both vehicle observations and alert details/evidence. The loitering alert fired at 00:12 on December 2, 2026, with evidence frames 006-008 and approximately 14 minutes of stationary observations.
 
-These tests validate deterministic logic and data flow, not real-world model precision/recall, VLM quality, latency, flight safety or false-alarm rate. A labelled footage dataset and representative hardware evaluation are required for those measurements.
+Latest development-container benchmark:
 
-## Limitations and future work
+| Frames | Throughput | Search results | Search latency | Summary latency |
+|---:|---:|---:|---:|---:|
+| 100 | 231.8 frames/s | 100 | 1.97 ms | 0.86 ms |
+| 500 | 202.9 frames/s | 500 | 62.49 ms | 1.39 ms |
+| 1,000 | 218.8 frames/s | 1,000 | 49.89 ms | 1.66 ms |
 
-The next step is to replace simulated parsing with a validated VLM plus detector/tracker ensemble on labelled site footage; add object track lifecycle management and telemetry transport; measure precision, recall, false alarms, alert latency, throughput and inference cost; and add semantic retrieval, access control, encryption, audit logging, privacy governance and retention policies before real deployment.
+This is a single-run deterministic smoke test. It excludes VLM inference, live video transport and concurrent users. It is not a production throughput claim.
 
-## Conclusion
+## Dashboard design and deployment
 
-AEROGUARD demonstrates a reproducible end-to-end path from frame observations and telemetry to searchable evidence, deterministic alerts, temporal context and analyst Q&A. The system keeps the evidence store and alert decisions explicit while making VLM and LangChain integrations optional intelligence layers.
+The final UI uses a dark navy/lilac visual system, rounded containers, softened borders, subtle hover lift and scroll-reveal animation with reduced-motion support. Streamlit native widgets are retained for filters, tables, charts and report download.
+
+The private GitHub repository is deployed to Streamlit Community Cloud using branch `main`, entrypoint `dashboard.py` and Python 3.11. Keep the GitHub repository private and add `assignments@flytbase.com` as a collaborator. If the submission portal requires public link access, change the Streamlit app's sharing visibility independently while leaving the repository private. Validate the deployed link in an incognito browser. See `DEPLOY_STREAMLIT_CLOUD.md` for exact steps.
+
+## Video and voiceover references
+
+The required candidate-recorded screen recording(s) are intentionally not embedded yet. Add the actual viewable video URL(s) after recording with the candidate's own voiceover. The recording should show video/frame processing, context summary, agent recommendations, frame index, evidence gallery, alert response and scalability demonstration.
+
+## Limitations and next steps
+
+The next step for a production-grade system is to test a validated VLM plus object detector/tracker on labelled property footage; measure precision/recall, false alarms, alert latency and inference costs; add live telemetry transport and clock synchronization; and implement RBAC, encryption, audit logging, retention and privacy governance. A field pilot and human-reviewed threshold calibration would be required before operational use.

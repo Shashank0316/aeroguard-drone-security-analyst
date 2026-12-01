@@ -1,9 +1,10 @@
 {
   "benchmark": "local deterministic smoke test",
-  "environment_note": "Single run in the development container; timings depend on CPU, disk and cache state. VLM inference excluded.",
+  "environment": "development container; single run; timings are machine/filesystem dependent",
+  "includes_vlm_inference": false,
   "results": [
-    {"frames": 100, "events": 100, "alerts": 1, "ingestion_seconds": 0.451, "frames_per_second": 221.9, "truck_search_results": 100, "truck_search_ms": 2.01, "summary_ms": 0.93},
-    {"frames": 500, "events": 500, "alerts": 1, "ingestion_seconds": 2.243, "frames_per_second": 222.9, "truck_search_results": 500, "truck_search_ms": 64.66, "summary_ms": 1.77},
-    {"frames": 1000, "events": 1000, "alerts": 1, "ingestion_seconds": 4.727, "frames_per_second": 211.5, "truck_search_results": 1000, "truck_search_ms": 53.7, "summary_ms": 1.76}
+    {"frames": 100, "events": 100, "alerts": 1, "ingestion_seconds": 0.431, "frames_per_second": 231.8, "truck_search_results": 100, "truck_search_ms": 1.97, "summary_ms": 0.86},
+    {"frames": 500, "events": 500, "alerts": 1, "ingestion_seconds": 2.464, "frames_per_second": 202.9, "truck_search_results": 500, "truck_search_ms": 62.49, "summary_ms": 1.39},
+    {"frames": 1000, "events": 1000, "alerts": 1, "ingestion_seconds": 4.571, "frames_per_second": 218.8, "truck_search_results": 1000, "truck_search_ms": 49.89, "summary_ms": 1.66}
   ]
 }

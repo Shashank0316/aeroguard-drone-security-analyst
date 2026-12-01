@@ -1,77 +1,128 @@
+"""Generate the AEROGUARD technical report PDF from project-verified results."""
+
 from pathlib import Path
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
-    Image, KeepTogether, HRFlowable
+    Image,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+    HRFlowable,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports" / "AEROGUARD_Technical_Report.pdf"
 
-NAVY = colors.HexColor("#1F3556")
-BLUE = colors.HexColor("#2C5B8A")
-PALE = colors.HexColor("#EEF3F8")
-INK = colors.HexColor("#202A35")
-MUTED = colors.HexColor("#5E6B78")
-GREEN = colors.HexColor("#EAF5EF")
-AMBER = colors.HexColor("#FFF4E4")
+INK = colors.HexColor("#192231")
+MUTED = colors.HexColor("#627086")
+NAVY = colors.HexColor("#17243A")
+LILAC = colors.HexColor("#766FC6")
+PALE = colors.HexColor("#F1F3FA")
+PALE_BLUE = colors.HexColor("#EAF0F8")
+PALE_GREEN = colors.HexColor("#E9F5EF")
+PALE_AMBER = colors.HexColor("#FBF2E4")
+GRID = colors.HexColor("#D9DFEA")
 
 styles = getSampleStyleSheet()
-styles.add(ParagraphStyle(name="CoverTitle", parent=styles["Title"], fontName="Helvetica-Bold", fontSize=27, leading=32, textColor=NAVY, alignment=TA_LEFT, spaceAfter=8))
-styles.add(ParagraphStyle(name="SubTitle", parent=styles["Normal"], fontName="Helvetica", fontSize=12, leading=17, textColor=MUTED, spaceAfter=10))
-styles.add(ParagraphStyle(name="H1x", parent=styles["Heading1"], fontName="Helvetica-Bold", fontSize=17, leading=21, textColor=NAVY, spaceBefore=5, spaceAfter=9))
-styles.add(ParagraphStyle(name="H2x", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=11, leading=14, textColor=BLUE, spaceBefore=8, spaceAfter=5))
-styles.add(ParagraphStyle(name="Bodyx", parent=styles["BodyText"], fontName="Helvetica", fontSize=9.2, leading=13.3, textColor=INK, spaceAfter=6))
-styles.add(ParagraphStyle(name="Smallx", parent=styles["BodyText"], fontName="Helvetica", fontSize=7.7, leading=10.5, textColor=MUTED, spaceAfter=3))
-styles.add(ParagraphStyle(name="Callout", parent=styles["BodyText"], fontName="Helvetica-Bold", fontSize=10, leading=14, textColor=NAVY, leftIndent=6, rightIndent=6, spaceAfter=3))
-styles.add(ParagraphStyle(name="Cell", parent=styles["BodyText"], fontName="Helvetica", fontSize=7.7, leading=10, textColor=INK))
-styles.add(ParagraphStyle(name="CellHead", parent=styles["BodyText"], fontName="Helvetica-Bold", fontSize=7.7, leading=10, textColor=colors.white))
-styles.add(ParagraphStyle(name="Mono", parent=styles["Code"], fontName="Courier", fontSize=7.4, leading=10, textColor=INK, backColor=PALE, borderPadding=5, spaceAfter=6))
+styles.add(ParagraphStyle(
+    name="CoverTitleX", parent=styles["Title"], fontName="Helvetica-Bold",
+    fontSize=31, leading=36, textColor=NAVY, alignment=TA_LEFT, spaceAfter=5,
+))
+styles.add(ParagraphStyle(
+    name="CoverSubX", parent=styles["Normal"], fontName="Helvetica",
+    fontSize=13, leading=18, textColor=MUTED, spaceAfter=12,
+))
+styles.add(ParagraphStyle(
+    name="H1X", parent=styles["Heading1"], fontName="Helvetica-Bold",
+    fontSize=17, leading=21, textColor=NAVY, spaceBefore=4, spaceAfter=8,
+))
+styles.add(ParagraphStyle(
+    name="H2X", parent=styles["Heading2"], fontName="Helvetica-Bold",
+    fontSize=10.5, leading=13, textColor=LILAC, spaceBefore=7, spaceAfter=4,
+))
+styles.add(ParagraphStyle(
+    name="BodyX", parent=styles["BodyText"], fontName="Helvetica",
+    fontSize=8.6, leading=12.2, textColor=INK, spaceAfter=5,
+))
+styles.add(ParagraphStyle(
+    name="SmallX", parent=styles["BodyText"], fontName="Helvetica",
+    fontSize=7.2, leading=9.4, textColor=MUTED, spaceAfter=3,
+))
+styles.add(ParagraphStyle(
+    name="CellX", parent=styles["BodyText"], fontName="Helvetica",
+    fontSize=7.3, leading=9.1, textColor=INK,
+))
+styles.add(ParagraphStyle(
+    name="CellHeadX", parent=styles["BodyText"], fontName="Helvetica-Bold",
+    fontSize=7.3, leading=9.1, textColor=colors.white,
+))
+styles.add(ParagraphStyle(
+    name="CalloutX", parent=styles["BodyText"], fontName="Helvetica-Bold",
+    fontSize=9, leading=12, textColor=NAVY, leftIndent=4, rightIndent=4,
+    spaceAfter=2,
+))
+styles.add(ParagraphStyle(
+    name="CodeX", parent=styles["Code"], fontName="Courier",
+    fontSize=7, leading=9, textColor=INK, backColor=PALE,
+    borderPadding=5, spaceAfter=4,
+))
+styles.add(ParagraphStyle(
+    name="CenterSmallX", parent=styles["SmallX"], alignment=TA_CENTER,
+))
 
 
-def P(text, style="Bodyx"):
+def P(text: str, style: str = "BodyX") -> Paragraph:
     return Paragraph(text, styles[style])
 
 
-def bullet(text):
-    return Paragraph(f"&#8226;&nbsp; {text}", styles["Bodyx"])
+def bullet(text: str) -> Paragraph:
+    return Paragraph(f"&#8226;&nbsp; {text}", styles["BodyX"])
 
 
-def make_table(data, widths, header=True):
-    converted = []
-    for ridx, row in enumerate(data):
-        converted.append([Paragraph(str(c), styles["CellHead"] if header and ridx == 0 else styles["Cell"]) for c in row])
-    table = Table(converted, colWidths=widths, repeatRows=1 if header else 0, hAlign="LEFT")
-    command = [
+def make_table(rows, widths, header=True):
+    formatted = []
+    for i, row in enumerate(rows):
+        cell_style = styles["CellHeadX"] if header and i == 0 else styles["CellX"]
+        formatted.append([Paragraph(str(value), cell_style) for value in row])
+    table = Table(formatted, colWidths=widths, repeatRows=1 if header else 0, hAlign="LEFT")
+    commands = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#D6DEE7")),
+        ("GRID", (0, 0), (-1, -1), 0.35, GRID),
         ("LEFTPADDING", (0, 0), (-1, -1), 6),
         ("RIGHTPADDING", (0, 0), (-1, -1), 6),
         ("TOPPADDING", (0, 0), (-1, -1), 5),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
     ]
     if header:
-        command += [("BACKGROUND", (0, 0), (-1, 0), NAVY)]
-        if len(data) > 1:
-            command += [("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, PALE])]
-    table.setStyle(TableStyle(command))
+        commands.append(("BACKGROUND", (0, 0), (-1, 0), NAVY))
+        if len(rows) > 1:
+            commands.append(("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, PALE]))
+    table.setStyle(TableStyle(commands))
     return table
 
 
 def footer(canvas, doc):
     canvas.saveState()
-    w, h = A4
-    canvas.setStrokeColor(colors.HexColor("#D8E0E8"))
+    width, height = A4
+    canvas.setFillColor(colors.HexColor("#F8F9FC"))
+    canvas.rect(0, height - 8 * mm, width, 8 * mm, stroke=0, fill=1)
+    canvas.setFillColor(LILAC)
+    canvas.rect(0, height - 8 * mm, 4 * mm, 8 * mm, stroke=0, fill=1)
+    canvas.setStrokeColor(GRID)
     canvas.setLineWidth(0.5)
-    canvas.line(18 * mm, 15 * mm, w - 18 * mm, 15 * mm)
-    canvas.setFont("Helvetica", 7.5)
+    canvas.line(18 * mm, 15 * mm, width - 18 * mm, 15 * mm)
+    canvas.setFont("Helvetica", 7.2)
     canvas.setFillColor(MUTED)
-    canvas.drawString(18 * mm, 10 * mm, "AEROGUARD | FlytBase AI Engineer Assignment")
-    canvas.drawRightString(w - 18 * mm, 10 * mm, f"Page {doc.page}")
+    canvas.drawString(18 * mm, 10 * mm, "AEROGUARD | AI Engineer Prototype Report")
+    canvas.drawRightString(width - 18 * mm, 10 * mm, f"Page {doc.page}")
     canvas.restoreState()
 
 
@@ -79,145 +130,195 @@ doc = SimpleDocTemplate(
     str(OUT), pagesize=A4,
     rightMargin=18 * mm, leftMargin=18 * mm,
     topMargin=17 * mm, bottomMargin=21 * mm,
-    title="AEROGUARD Technical Report", author="Candidate"
+    title="AEROGUARD - Technical Approach and Prototype Report",
+    author="AEROGUARD Candidate Submission",
+    subject="Drone Security Analyst Agent prototype",
 )
 story = []
 
-# PAGE 1
-story += [Spacer(1, 14 * mm), P("AEROGUARD", "CoverTitle"), P("Intelligent Drone Security Analyst", "SubTitle"),
-          HRFlowable(width="100%", thickness=1.2, color=BLUE, spaceBefore=4, spaceAfter=14),
-          P("Technical Approach and Prototype Report", "H1x"),
-          P("A local-first prototype for a docked drone monitoring a fixed property. It converts timestamped frame observations and telemetry into searchable events, explainable security alerts, temporal context and follow-up analyst answers.", "Bodyx"),
-          Spacer(1, 4 * mm)]
+# PAGE 1 - cover and executive results
+story += [
+    Spacer(1, 12 * mm),
+    P("AEROGUARD", "CoverTitleX"),
+    P("Intelligent Drone Security Analyst", "CoverSubX"),
+    HRFlowable(width="100%", thickness=1.2, color=LILAC, spaceBefore=2, spaceAfter=12),
+    P("Technical Approach and Prototype Report", "H1X"),
+    P("A local-first prototype for a docked drone monitoring a fixed property. It converts timestamped frame observations and telemetry into searchable events, explainable safety/security alerts, temporal context and evidence-grounded analyst answers.", "BodyX"),
+    Spacer(1, 3 * mm),
+    P("Validated sample outcomes", "H2X"),
+]
 summary = [
-    ["Prototype result", "Validated outcome"],
-    ["Frame ingestion", "12 simulated frames processed across December 1-2, 2026"],
-    ["Indexed events", "12 object/activity event rows stored in SQLite"],
-    ["Rule alerts", "6 alerts across repeat-vehicle, after-hours, loitering and telemetry rules"],
-    ["Search", "Frame retrieval by words, object, zone and timestamp"],
-    ["Follow-up Q&amp;A", "Vehicle observations, alerts and session summaries are queryable"],
-    ["Visual frame gallery", "12 synthetic illustrative stills mapped to sample frame IDs; not real drone footage"],
+    ["Measure", "Observed result"],
+    ["Frames processed", "12 simulated frame records spanning December 1-2, 2026"],
+    ["Events indexed", "12 object/activity event records stored in SQLite"],
+    ["Rule alerts", "6 alerts across after-hours, possible loitering, repeat-vehicle and telemetry rules"],
+    ["Vehicle observations", "5 observations across 5 frames: blue Ford F150 (3), white van (1), red sedan (1)"],
+    ["Search", "Retrieval by object/description, zone, type and date; SQLite FTS5 when available"],
+    ["Context and Q&A", "Bounded recent context, persisted snapshots, one-sentence summary and follow-up answers"],
+    ["Visual evidence UI", "12 synthetic display-only stills mapped to frame IDs; not camera footage or VLM output"],
     ["Automated QA", "14 pytest tests passed"],
 ]
-story += [make_table(summary, [42 * mm, 132 * mm]), Spacer(1, 8 * mm)]
-call = Table([[P("Design principle: the system separates observed evidence, heuristic grouping and rule-based interpretation. Similar appearance is not treated as confirmed identity, and alerts require human verification.", "Callout")]], colWidths=[174 * mm])
-call.setStyle(TableStyle([("BACKGROUND", (0,0),(-1,-1), GREEN), ("BOX", (0,0),(-1,-1), 0.6, colors.HexColor("#B7D8C4")), ("LEFTPADDING",(0,0),(-1,-1),9), ("RIGHTPADDING",(0,0),(-1,-1),9), ("TOPPADDING",(0,0),(-1,-1),8), ("BOTTOMPADDING",(0,0),(-1,-1),8)]))
-story += [call, Spacer(1, 8 * mm), P("Assignment alignment", "H2x"),
-          P("The prototype addresses simulated telemetry and frame processing, object/activity event logging, rule-triggered security/safety alerts, frame-by-frame database indexing, QA scenarios, design artifacts, setup instructions and AI-assisted development notes. The two requested bonus capabilities are also included: a one-sentence session summary and follow-up Q&amp;A.", "Bodyx"),
-          P("Confidentiality: this report and source repository are intended for the private candidate evaluation. Keep the repository private and do not publish the assignment document.", "Smallx"), PageBreak()]
+story += [make_table(summary, [43 * mm, 131 * mm]), Spacer(1, 7 * mm)]
+callout = Table([[P("Evidence-first design: the system keeps observed frame records, appearance-based grouping and rule interpretation separate. Similar appearance is not identity verification. Alerts are decision-support signals and require human review.", "CalloutX")]], colWidths=[174 * mm])
+callout.setStyle(TableStyle([
+    ("BACKGROUND", (0, 0), (-1, -1), PALE_GREEN),
+    ("BOX", (0, 0), (-1, -1), 0.55, colors.HexColor("#B8D9C8")),
+    ("LEFTPADDING", (0, 0), (-1, -1), 9), ("RIGHTPADDING", (0, 0), (-1, -1), 9),
+    ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+]))
+story += [callout, Spacer(1, 6 * mm),
+          P("Assignment alignment", "H2X"),
+          P("The prototype covers simulated drone telemetry and frame processing, object/activity event logging, rule-triggered security/safety alerts, timestamped frame-by-frame indexing, a feature specification, architecture artifacts, QA documentation, a setup README, AI-assisted workflow notes and a PDF report. The bonus one-sentence summary and follow-up Q&A capabilities are included.", "BodyX"),
+          P("Confidentiality: keep the GitHub repository private and do not redistribute the original assignment PDF or its personalized submission link.", "SmallX"),
+          PageBreak()]
 
-# PAGE 2
-story += [P("1. Feature Specification", "H1x"),
-          P("Value proposition", "H2x"),
-          P("AEROGUARD helps a property owner review a drone's daily surveillance coverage by turning timestamped observations and telemetry into searchable records, explainable alerts and a concise activity summary. It reduces manual review effort and helps an operator locate the frames relevant to a security or safety event.", "Bodyx"),
-          P("Key requirements", "H2x"),
-          bullet("Index each frame with timestamp, source ID, zone, telemetry, description, typed detections, attributes and confidence."),
-          bullet("Evaluate configurable rules and create alerts with severity, reason, recommendation and supporting frame IDs."),
-          bullet("Maintain bounded recent context, persist session snapshots and answer follow-up questions from indexed history."),
-          P("2. Architecture", "H1x")]
+# PAGE 2 - feature specification and architecture
+story += [P("1. Feature Specification", "H1X"),
+          P("Value proposition", "H2X"),
+          P("AEROGUARD helps property owners review a docked drone's daily surveillance coverage by converting timestamped video-frame observations and telemetry into searchable records, explainable alerts and a concise activity summary. The goal is to reduce manual review effort and help an operator locate evidence relevant to an incident or safety condition.", "BodyX"),
+          P("Three key requirements", "H2X"),
+          bullet("Frame understanding and indexing: preserve frame ID, time, zone, telemetry, narrative and typed object/activity detections; support object, zone and time queries."),
+          bullet("Explainable event and alert generation: evaluate configurable after-hours, loitering, repeated-appearance and telemetry rules; attach severity, reason, recommendation and evidence frame IDs."),
+          bullet("Contextual security analysis: maintain bounded recent context, persist snapshots, summarize the session and answer follow-up questions from indexed history."),
+          P("2. System Architecture", "H1X")]
 architecture_path = ROOT / "docs" / "architecture.png"
-img = Image(str(architecture_path), width=172 * mm, height=95 * mm)
-img.hAlign = "CENTER"
-story += [img, P("The processing path is deliberately modular. The deterministic parser supports the assignment's simulated descriptions. An optional VLM path handles actual image frames. Both produce the same typed detection contract before persistence and rule evaluation.", "Smallx"),
-          P("Core components", "H2x")]
-comp = [
+if architecture_path.exists():
+    arch = Image(str(architecture_path), width=170 * mm, height=95 * mm)
+    arch.hAlign = "CENTER"
+    story += [arch]
+else:
+    story += [P("See docs/architecture.mmd for the Mermaid system flow.", "BodyX")]
+story += [P("The ingestion pipeline normalizes both deterministic text parsing and optional actual-image VLM analysis into one typed event contract. SQLite is the source of truth for frame/event history. The rule engine produces explainable alerts, while the context manager and analyst support temporal questions. The Streamlit dashboard is the review surface.", "BodyX"),
+          P("Core components", "H2X")]
+components = [
     ["Component", "Responsibility"],
-    ["Ingestion + telemetry", "Frame/session IDs, timestamps, named zones, GPS, altitude, speed and drone state."],
-    ["Analysis adapter", "Deterministic parser for simulated text; optional image-to-JSON VLM adapter."],
-    ["SQLite index", "Frame, event, alert and context tables; B-tree indexes and FTS5 full-text lookup."],
-    ["Rule engine", "After-hours presence, possible loitering, repeated appearance and telemetry threshold."],
-    ["Context + analyst", "Rolling recent observations, persisted snapshots, indexed history and Q&amp;A tools."],
-    ["Dashboard", "Session metrics, alerts, searchable frames, summary and analyst follow-ups."],
+    ["Input and telemetry", "Frame/session IDs, timestamp, zone, GPS-like coordinates, altitude, speed and drone state."],
+    ["Analysis adapters", "Deterministic description parser for the required simulation; optional image-to-JSON VLM adapter for genuine images."],
+    ["SQLite index", "Frame, event, alert and context tables; B-tree indexes and FTS5 search where available."],
+    ["Rule engine", "After-hours presence, stationary loitering, repeated appearance and telemetry threshold."],
+    ["Context and analyst", "Bounded recent observations, persisted snapshots, evidence search and follow-up Q&A."],
+    ["Dashboard", "Metrics, visual frame gallery, alert review, object/zone charts, filters, frame preview and report download."],
 ]
-story += [make_table(comp, [42 * mm, 132 * mm]), PageBreak()]
+story += [make_table(components, [40 * mm, 134 * mm]), PageBreak()]
 
-# PAGE 3
-story += [P("3. Implementation Details", "H1x"),
-          P("Frame and event indexing", "H2x"),
-          P("Each frame is stored once using a stable frame ID and a unique (session, sequence) pair. Each extracted detection becomes an event row with an entity type, label, normalized appearance key, zone, activity, attributes, confidence and source frame ID. Timestamp, zone, event type, session and entity keys are indexed. SQLite FTS5 indexes descriptions, zones and detection text where supported; a LIKE fallback is available.", "Bodyx"),
-          P("Visual evidence mapping", "H2x"),
-          P("The sample records include a presentation-only display_image_path that maps each frame ID to a synthetic CCTV-style still in assets/demo_frames/. The dashboard shows a gallery and selected-frame preview with timestamp, zone, description and detected labels. This field is kept separate from image_path, which is reserved for genuine inputs to the optional VLM adapter. The generated stills are illustrative UI assets, not footage captured by a drone or proof of VLM recognition.", "Bodyx"),
-          P("Temporal context", "H2x"),
-          P("The context manager keeps a bounded deque of recent observations (40 by default) and persists a snapshot after each frame. Summaries are rebuilt from durable database records rather than trusting only a model prompt. The analyst can retrieve recent events and alerts, an entity's history, frame matches or the overall session summary.", "Bodyx"),
-          P("Alert rules", "H2x")]
+# PAGE 3 - implementation and sample scenarios
+story += [P("3. Implementation and Cross-Domain Indexing", "H1X"),
+          P("Frame/event data model", "H2X"),
+          P("Each source frame has a stable frame ID, session ID, sequence, timestamp, zone, telemetry and description. Parsed detections are stored as event records with entity type, label, appearance-group key, attributes, activity, confidence and source frame ID. The SQLite store has timestamp/zone/session/entity indexes and an FTS5 text index when supported. A LIKE fallback preserves search behavior where FTS5 is unavailable.", "BodyX"),
+          P("Context management", "H2X"),
+          P("The rolling working context is bounded to 40 observations by default. A context snapshot is persisted after processing, but summaries and follow-up answers are rebuilt from durable SQLite history. This keeps prompt/context growth bounded while retaining a queryable record of earlier frames and alerts.", "BodyX"),
+          P("Rule-based alert logic", "H2X")]
 rules = [
-    ["Rule", "Default logic", "Severity"],
-    ["After-hours person", "Person-like observation in a configured restricted zone from 22:00 to 05:00.", "High"],
-    ["Possible loitering", "Stationary observations for the same appearance group and zone span at least 10 minutes.", "High"],
-    ["Repeated vehicle", "Same appearance-group key appears at least twice in a 24-hour window.", "Medium"],
-    ["Altitude threshold", "Reported altitude exceeds the configurable 120 m prototype threshold.", "Medium"],
+    ["Rule", "Default condition", "Severity"],
+    ["After-hours person", "Person-like observation in a restricted zone, 22:00-05:00", "High"],
+    ["Possible loitering", "Stationary observations for one appearance group and zone span >=10 minutes", "High"],
+    ["Repeated vehicle appearance", "Appearance-group key appears >=2 times within 24 hours", "Medium"],
+    ["Telemetry threshold", "Reported altitude exceeds configurable prototype threshold of 120 m", "Medium"],
 ]
-story += [make_table(rules, [36 * mm, 112 * mm, 26 * mm]), Spacer(1, 5 * mm),
-          P("The altitude threshold is an illustrative test parameter, not a legal or aviation operating limit. Alert text recommends human verification. Appearance keys group similar descriptions and can produce false associations; they do not identify a person or prove a vehicle's physical identity.", "Smallx"),
-          P("Sample scenario and outputs", "H2x"),
-          P("The 12-frame scenario includes three blue Ford F150 sightings, a white delivery van, a red sedan, after-hours people at the main gate and warehouse, a stationary person from 23:58 through 00:12 across midnight, an animal at the perimeter and one telemetry altitude-threshold breach.", "Bodyx")]
+story += [make_table(rules, [38 * mm, 111 * mm, 25 * mm]), Spacer(1, 4 * mm),
+          P("The 120 m threshold is a demonstration configuration, not a regulatory or flight-safety limit. Similarity groups may produce false associations and do not confirm physical identity. Every alert should be verified by an operator.", "SmallX"),
+          P("Example outputs", "H2X")]
 outputs = [
-    ["Query / check", "Observed output"],
-    ["Run sample session", "12 frames, 12 events, 6 alerts"],
-    ["Ask: What vehicles were seen today?", "5 vehicle observations in 5 frames: blue Ford F150 (3), white van (1), red sedan (1)."],
-    ["Loitering alert", "Triggered at 00:12 on December 2, 2026; evidence includes frames 6-8; dwell is about 14 minutes."],
+    ["Query / scenario", "Observed sample result"],
+    ["Blue truck at garage", "Frames ag-demo-001, ag-demo-002 and ag-demo-003 record the blue Ford F150 at the main gate/garage."],
+    ["Vehicle follow-up", "5 vehicle observations in 5 frames: blue Ford F150 (3), white van (1), red sedan (1)."],
+    ["Midnight loitering", "Possible loitering alert at 00:12 on Dec 2, 2026; evidence frames 006-008; approximate dwell 14 minutes."],
+    ["Altitude anomaly", "Sample warehouse frame at 01:10 reports 132 m, exceeding the configurable 120 m prototype threshold."],
 ]
-story += [make_table(outputs, [58 * mm, 116 * mm]), PageBreak()]
+story += [make_table(outputs, [42 * mm, 132 * mm]), Spacer(1, 4 * mm),
+          P("Bonus capabilities", "H2X"),
+          P("The ContextManager generates a one-sentence session/video summary from indexed events. SecurityAnalyst supports follow-up questions about vehicle/person/animal observations, alert history, zones and the overall session. Compound questions are answered in separate sections so a vehicle question and an alert question are both addressed.", "BodyX"),
+          PageBreak()]
 
-# PAGE 4
-story += [P("4. Model and Tool Choices", "H1x"),
-          P("Vision-language model strategy", "H2x"),
-          P("The actual-image adapter is configured for an OpenAI-compatible vision endpoint (Qwen2.5-VL by default). The pipeline asks for a frame description and structured detections with category, label, attributes, activity and confidence. The adapter is optional so that the supplied simulation can run without model downloads or paid API usage.", "Bodyx"),
-          P("Why a generative VLM rather than CLIP alone?", "H2x"),
-          P("The required downstream representation includes a natural-language frame narrative and structured event fields. CLIP is useful for image/text similarity and candidate classification, but it would need additional logic to produce event narratives. A BLIP-style captioner is a reasonable captioning option, but structured event extraction would still be a separate step. This is a design rationale only; no comparative model benchmark was run for this prototype.", "Bodyx"),
-          P("LangChain agent", "H2x"),
-          P("The optional LangChain tool-calling agent exposes four bounded tools: search frames, retrieve entity history, list alerts and retrieve the session summary. The model is instructed to use evidence tools, distinguish observations from inferences, avoid identity claims and recommend human review. A deterministic analyst fallback remains operational without the optional LangChain packages or a model endpoint.", "Bodyx"),
-          P("AI-assisted development", "H2x"),
-          P("OpenAI ChatGPT assisted with assignment decomposition, feature and architecture planning, code scaffolding, event schema design, rule/test scenario drafting and documentation. The implementation was then organized into independent modules and validated with automated tests and CLI runs. A key refinement was to count only stationary observations for loitering, so a person merely walking past a gate is not automatically treated as loitering. Another refinement changed repeat-vehicle wording to 'similar-looking' and included evidence frame IDs.", "Bodyx"),
-          P("No external VLM or LangChain inference was executed in the deterministic validation run. Those integration paths are included in source and are ready to be configured against a compatible endpoint; their actual image-model quality remains unbenchmarked.", "Smallx"),
-          P("5. Assumptions", "H1x")]
+# PAGE 4 - model choices, AI-assisted work, assumptions
+story += [P("4. Model, Agent and AI-Assisted Workflow", "H1X"),
+          P("Vision-language model choice", "H2X"),
+          P("The optional image adapter uses an OpenAI-compatible vision endpoint and defaults to a Qwen2.5-VL model identifier. A generative VLM is a suitable design choice because the downstream pipeline needs both a natural-language frame description and structured detections. CLIP is useful for image/text similarity or candidate ranking but does not independently produce the required event narrative. A BLIP-style captioner can describe an image, but a separate extraction/normalization step is still needed for typed object/activity fields. No comparative model benchmark was run.", "BodyX"),
+          P("LangChain agent design", "H2X"),
+          P("The optional LangChain tool-calling agent exposes bounded retrieval tools: frame search, entity history, alert listing and session summary. The LLM is positioned as an analyst interface over indexed evidence, not as the source of alert decisions. When the endpoint is missing, deterministic retrieval remains available. In the hosted Streamlit demo, the deterministic mode is used unless a separately reachable model endpoint is configured.", "BodyX"),
+          P("AI tools and workflow impact", "H2X"),
+          P("OpenAI ChatGPT assisted with assignment decomposition, feature and architecture planning, schema/module scaffolding, rule and QA scenario drafting, compound-question review, UI polish and documentation. Image generation created the 12 synthetic gallery stills for presentation only. The candidate reviewed the structure and kept important boundaries explicit: simulated parsing is not VLM inference; display stills are not model inputs; alert rules remain deterministic; context is bounded; and appearance-group language is not identity confirmation.", "BodyX"),
+          P("A useful iteration occurred when the compound analyst question initially prioritized alert keywords and omitted vehicle counts. The analyst was changed to build independent response sections and a regression test was added. The loitering rule was also narrowed to stationary observations in one zone to avoid treating a passing pedestrian as a loitering case.", "BodyX"),
+          P("Assumptions and limits", "H2X")]
 assumptions = [
     ["Area", "Prototype assumption"],
-    ["Input", "Text descriptions simulate the frame content; telemetry is supplied as timestamped structured data."],
-    ["Time", "Demo timestamps are timezone-aware Asia/Kolkata (+05:30)."],
-    ["Zones", "Main Gate, Garage, Loading Bay, Warehouse, Perimeter and Yard are illustrative property zones."],
-    ["Loitering", "10-minute stationary threshold in a restricted zone."],
-    ["Repeated vehicle", "At least 2 appearances within 24 hours using visual attributes; not definitive identification."],
-    ["Telemetry", "120 m is a configurable demo threshold only; production values must come from approved mission parameters."],
+    ["Input", "Text descriptions simulate frame content; telemetry arrives as timestamped structured fields."],
+    ["Time", "Sample timestamps are timezone-aware Asia/Kolkata (+05:30)."],
+    ["Zones", "Main Gate, Garage, Loading Bay, Warehouse, Perimeter and Yard are illustrative."],
+    ["Identity", "Appearance grouping is heuristic; it is not person/vehicle identity verification."],
+    ["Thresholds", "10-minute stationary loitering, 24-hour repeat-appearance window and 120 m demo altitude threshold."],
+    ["Operations", "No live drone control, RTSP ingestion, dispatch, face recognition or license-plate OCR."],
 ]
-story += [make_table(assumptions, [36 * mm, 138 * mm]), PageBreak()]
+story += [make_table(assumptions, [34 * mm, 140 * mm]), Spacer(1, 3 * mm),
+          P("The optional VLM and LangChain integrations are included in source but actual external inference was not run in the deterministic hosted validation. The mocked VLM adapter test validates the typed interface only; it is not a live model quality result.", "SmallX"),
+          PageBreak()]
 
-# PAGE 5
-story += [P("6. QA and Validation", "H1x"),
-          P("Automated tests", "H2x"),
-          P("The delivered pytest suite contains 14 tests. It covers simulated-frame parsing, the mocked VLM-adapter route, stable vehicle appearance keys, frame ingestion, event persistence, full-text truck search, zone/time retrieval, after-hours alerts, repeat-vehicle alerts, midnight-spanning loitering, telemetry thresholds, bounded context snapshots, one-sentence summary generation, analyst follow-up answers, compound multi-intent Q&A and separation of synthetic display assets from VLM input.", "Bodyx"),
-          P("Validation results", "H2x")]
+# PAGE 5 - QA and benchmark
+story += [P("5. Quality Assurance and Scalability", "H1X"),
+          P("Automated tests", "H2X"),
+          P("The final release passed 14 pytest tests covering parser behavior, VLM adapter contract, frame ingestion, SQLite persistence/search, zone/time filters, after-hours alerts, repeated vehicle appearance, midnight-spanning loitering, telemetry thresholds, bounded context, summary generation, analyst follow-ups, compound questions and separation of synthetic display assets from VLM inputs.", "BodyX"),
+          P("Validation results", "H2X")]
 qa = [
-    ["Validation", "Result"],
+    ["Validation", "Observed result"],
     ["pytest", "14 passed"],
-    ["Compile check", "Python source and scripts compile successfully"],
-    ["CLI demo", "12 frames processed; 6 new alerts"],
-    ["SQLite index query", "`truck` search returns indexed Ford F150 frame records"],
-    ["Analyst follow-up", "Returns 5 vehicle observations and supports compound vehicle + alert questions with evidence frame IDs"],
-    ["Scalability smoke test", "100 / 500 / 1,000 frames at about 222 / 223 / 212 frames per second; 1,000-frame search about 53.7 ms."],
+    ["Python compile check", "dashboard.py, package modules and scripts compile successfully"],
+    ["CLI demo", "12 frames processed, 12 event rows and 6 new alerts"],
+    ["SQLite frame search", "Ford F150 query returns the three relevant sample frame rows"],
+    ["Analyst Q&A", "5 vehicle observations plus alert evidence in compound vehicle/alert question"],
+    ["Visual evidence", "12 local display images mapped to frame IDs and kept separate from VLM input"],
 ]
-story += [make_table(qa, [44 * mm, 130 * mm]), Spacer(1, 5 * mm),
-          P("Limitations and improvements", "H2x"),
-          bullet("Replace the simulated parser with a validated detector/tracker and calibrated VLM on labelled site-specific footage."),
-          bullet("Measure precision, recall, false-positive rate, alert latency, throughput and inference cost; current tests validate logic, not field performance."),
-          bullet("Add live drone telemetry transport, camera clock synchronization, network-loss recovery and object-track lifecycle management."),
-          bullet("Add semantic retrieval, role-based access, encryption, audit logs, privacy governance and retention controls before any real deployment."),
-          bullet("Validate alert thresholds with property owners and applicable operating rules; do not use prototype thresholds operationally."),
-          Spacer(1, 5 * mm),
-          P("Conclusion", "H2x"),
-          P("AEROGUARD demonstrates an end-to-end path from timestamped drone observations to searchable evidence, deterministic alerts, temporal context and analyst Q&amp;A. The key engineering choice is to keep the evidence store and alert logic explicit, while using VLM and LangChain integrations as optional intelligence layers. This makes the prototype reproducible for evaluation and gives a clear path toward testing on real video and telemetry.", "Bodyx"),
-          Spacer(1, 5 * mm),
-          P("Submission note: the private GitHub repository, collaborator access and narrated screen recordings are handled separately from this report. The demo recording should show frame processing, context summary, analyst recommendations, search/indexing and alert evidence, with a candidate voiceover." , "Smallx")]
+story += [make_table(qa, [42 * mm, 132 * mm]), Spacer(1, 4 * mm),
+          P("Deterministic scalability smoke test", "H2X")]
+bench = [
+    ["Frames", "Ingestion (frames/s)", "Search results", "Search (ms)", "Summary (ms)"],
+    ["100", "231.8", "100", "1.97", "0.86"],
+    ["500", "202.9", "500", "62.49", "1.39"],
+    ["1,000", "218.8", "1,000", "49.89", "1.66"],
+]
+story += [make_table(bench, [24 * mm, 39 * mm, 31 * mm, 35 * mm, 35 * mm]), Spacer(1, 4 * mm),
+          P("These are single-run development-container timings from deterministic synthetic data. They exclude VLM inference, image decoding, network/telemetry ingestion and concurrent users. They demonstrate a repeatable scale-check path and not a production capacity guarantee.", "SmallX"),
+          P("What was not validated", "H2X"),
+          bullet("Real-world VLM precision/recall, hallucination rate or image-model latency on labelled property footage."),
+          bullet("Live drone/RTSP transport, GPS clock synchronization, packet loss recovery or flight safety."),
+          bullet("Operational false-alarm rate or appropriateness of the sample thresholds for a real site."),
+          bullet("Production data retention, encryption, RBAC, audit trail and privacy requirements."),
+          PageBreak()]
 
-# APPENDIX: visual evidence overview
-contact_sheet_path = ROOT / "docs" / "demo_frame_contact_sheet.jpg"
-if contact_sheet_path.exists():
-    contact = Image(str(contact_sheet_path), width=154 * mm, height=166 * mm)
+# PAGE 6 - visual evidence appendix
+story += [P("Appendix A. Visual Evidence Gallery", "H1X"),
+          P("The following contact sheet previews the 12 synthetic CCTV-style stills bundled with the Streamlit dashboard. Each tile maps to one sample frame ID, ag-demo-001 through ag-demo-012. The stills are display-only assets chosen to make the simulated scenario visually reviewable. Underlying detections are produced by the sample text descriptions and telemetry; the images are not camera captures and are not passed to the VLM.", "BodyX")]
+contact_path = ROOT / "docs" / "demo_frame_contact_sheet.jpg"
+if contact_path.exists():
+    contact = Image(str(contact_path), width=174 * mm, height=174 * mm)
     contact.hAlign = "CENTER"
-    story += [PageBreak(), P("Appendix A. Illustrative Frame Gallery", "H1x"),
-              P("The following contact sheet previews the 12 synthetic CCTV-style stills bundled with the dashboard. Each tile maps to one sample frame ID (ag-demo-001 through ag-demo-012). They are presentation assets only: the underlying sample detections are derived from text descriptions and telemetry, and these images are not used as VLM input.", "Bodyx"),
-              contact,
-              P("Use the deployed dashboard's Visual frame evidence gallery and selected-frame preview to inspect each still alongside its timestamp, zone, description and detections. For actual VLM evaluation, process permitted real footage through the separate image_path workflow.", "Smallx")]
+    story += [contact]
+story += [P("For actual image analysis, select permitted real footage and use the OpenCV sampling script with a configured VLM endpoint. Keep model-generated frame descriptions and provenance separate from this synthetic sample gallery.", "SmallX"),
+          PageBreak()]
 
+# PAGE 7 - UI, deployment, handoff and next steps
+story += [P("6. Dashboard Design and Deployment", "H1X"),
+          P("User-interface design", "H2X"),
+          P("The final dashboard uses a dark navy theme with lilac/cyan accents, rounded surfaces, layered backgrounds and softened borders. Hover states give pointer feedback, and modern browsers progressively fade major sections into view as the user scrolls; reduced-motion preferences disable these effects. Native Streamlit widgets remain responsible for search, filters, charts, tables, context inspection and report download.", "BodyX"),
+          P("Deployment sequence", "H2X"),
+          bullet("Push the project contents to the private GitHub repository; keep credentials, local databases and the confidential source assignment PDF out of Git."),
+          bullet("Invite assignments@flytbase.com as a GitHub collaborator and confirm access."),
+          bullet("Connect GitHub to Streamlit Community Cloud, create an app from the private repository, choose branch main and entrypoint dashboard.py, select Python 3.11 and deploy."),
+          bullet("Validate the build, run/reset the 12-frame sample, test search and Q&A, and verify the report-download control."),
+          bullet("Keep GitHub private. If the submission portal requires anyone-with-the-link access, set the Streamlit app sharing setting to public independently of repository visibility and verify in an incognito browser."),
+          P("The detailed ordered steps and official Streamlit links are in DEPLOY_STREAMLIT_CLOUD.md. The deployed app URL, not localhost, belongs in the Deployed Assignment Link field.", "BodyX"),
+          P("Documentation and submission links", "H2X"),
+          P("The project README, feature specification, architecture diagram/source, QA plan, AI-assisted development notes and this PDF are included in the repository. The PDF is mirrored under static/ and Streamlit static serving is enabled. After making the app public, the direct documentation URL is https://<your-app>.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf; verify it in an incognito browser before entering it in the portal. Google Drive with Anyone-with-the-link / Viewer access is a fallback if the static route is unavailable.", "BodyX"),
+          P("Demo video / voiceover reference", "H2X"),
+          P("Recording URL(s): to be added after the candidate records the required screen recording(s) with their own voiceover. The recording should show frame processing, frame descriptions and gallery, context summary, analyst recommendations, indexed search, alert evidence, the scalability test and innovative features. Grant the evaluator view access and reference the actual video URL(s) in the report/email before submission.", "BodyX"),
+          P("Limitations and future work", "H2X"),
+          bullet("Run a validated VLM and detector/tracker ensemble on a labelled site dataset; measure precision, recall, false alarms, latency and inference cost."),
+          bullet("Add real telemetry transport, camera clock synchronization, object-track lifecycle management and duplicate-event handling."),
+          bullet("Add semantic retrieval only if exact/FTS retrieval becomes insufficient; add encryption, RBAC, audit logs, privacy governance and data retention before production."),
+          P("Conclusion", "H2X"),
+          P("AEROGUARD demonstrates a reproducible path from timestamped observations and telemetry to searchable frame evidence, deterministic alerts, temporal context and analyst Q&A. Its main engineering principle is to keep evidence and alert decisions explicit while using VLM and LangChain components as optional intelligence layers. The prototype is suitable for evaluation and is not a production security or flight-safety system.", "BodyX"),
+          Spacer(1, 2 * mm),
+          P("Official Streamlit guidance: docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy and docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app.", "SmallX")]
+
+OUT.parent.mkdir(parents=True, exist_ok=True)
 doc.build(story, onFirstPage=footer, onLaterPages=footer)
 print(OUT)

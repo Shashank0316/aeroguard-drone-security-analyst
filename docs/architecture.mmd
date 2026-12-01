@@ -1,16 +1,18 @@
 flowchart TD
     A[Simulated frame descriptions + telemetry] --> B[Frame ingestion]
-    A2[Local MP4 / MOV] --> C[OpenCV frame sampler]
-    C --> D[Optional VLM image analysis]
-    B --> E[Deterministic description parser]
-    D --> F[Typed detections]
-    E --> F
-    F --> G[(SQLite frames + events)]
-    G --> H[Context manager]
-    G --> I[Explainable rules]
-    H --> J[Analyst / LangChain tools]
-    I --> K[Security and safety alerts]
-    J --> L[Follow-up Q&A + session summary]
-    G --> M[Streamlit dashboard]
-    K --> M
-    L --> M
+    C[Permitted local video] --> D[OpenCV frame sampler]
+    D --> E[Optional VLM analysis of genuine frames]
+    B --> F[Deterministic text parser]
+    E --> G[Typed detections]
+    F --> G
+    G --> H[(SQLite frame and event index)]
+    H --> I[Temporal context manager]
+    H --> J[Deterministic alert rules]
+    I --> K[Evidence-grounded analyst]
+    K --> L[Optional LangChain tools]
+    J --> M[Alerts with evidence IDs]
+    H --> N[Streamlit dashboard]
+    M --> N
+    K --> N
+    O[Synthetic display-only stills] --> N
+    O -. not VLM input .-> N

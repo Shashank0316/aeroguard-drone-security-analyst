@@ -1,0 +1,16 @@
+digraph DEPLOYMENT {
+  rankdir=LR;
+  graph [bgcolor="#0B1019", pad="0.3", nodesep="0.28", ranksep="0.4", fontname="Helvetica", label="AEROGUARD - Deployment Flow", labelloc=t, fontsize=17, fontcolor="#E8ECF7"];
+  node [shape=box, style="rounded,filled", fillcolor="#182437", color="#536783", fontcolor="#E8ECF7", fontname="Helvetica", fontsize=9, margin="0.13,0.1"];
+  edge [color="#8E9BB5", arrowsize=0.7, penwidth=1.1];
+  repo [label="Private GitHub repo\ncommit project contents", fillcolor="#1D3049"];
+  invite [label="Invite evaluator\nassignments@flytbase.com", fillcolor="#1D3049"];
+  cloud [label="Connect GitHub to\nStreamlit Community Cloud", fillcolor="#282747"];
+  deploy [label="Deploy app\nmain / dashboard.py / Python 3.11", fillcolor="#193A36"];
+  validate [label="Validate build\nrun sample / gallery / Q&A", fillcolor="#3A3022"];
+  share [label="Set app sharing\npublic link if portal requires", fillcolor="#282747"];
+  drive [label="Share PDF report\nGoogle Drive: Anyone / Viewer", fillcolor="#1D3049"];
+  portal [label="Submission portal\napp + repo + docs + video", fillcolor="#193A36"];
+  repo -> invite -> cloud -> deploy -> validate -> share -> portal;
+  drive -> portal;
+}

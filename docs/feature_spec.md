@@ -1,30 +1,34 @@
-# AEROGUARD - Feature Specification
+# AEROGUARD — Feature Specification
 
 ## Value proposition
 
-AEROGUARD helps a property owner review a docked drone's daily surveillance coverage by turning timestamped video-frame observations and telemetry into searchable records, explainable alerts and a concise activity summary. It is designed to reduce manual review effort and help an operator find the frames relevant to a security or safety event.
+AEROGUARD helps a property owner review a docked drone's daily surveillance coverage by converting timestamped video-frame observations and telemetry into searchable records, explainable alerts and a concise activity summary. The goal is to reduce the manual effort of reviewing many frames and help a security operator locate evidence relevant to a safety/security event.
 
 ## Primary users
 
-- Property owner / facility manager: reviews daily activity, repeated vehicle appearances and alerts.
-- Security operator: verifies alert evidence and decides whether an on-site response is warranted.
-- System administrator: configures zones, time windows, altitude thresholds and retention settings.
+- **Property owner / facility manager:** reviews daily activity, repeated vehicle appearances and alerts.
+- **Security operator:** checks the source frames and decides whether an on-site response is appropriate.
+- **System administrator:** configures the monitored zones, time windows, telemetry thresholds and retention behavior.
 
-## Key requirements
+## Three key requirements
 
-1. **Understand and index each frame.** For every frame, retain its timestamp, source frame ID, zone, available telemetry, description, detections, attributes and confidence. Make frames searchable by time, zone and object.
-2. **Detect rule-defined events with evidence.** Evaluate after-hours person presence, possible loitering, repeated vehicle appearances and configured telemetry thresholds. Each alert must include a reason, severity, timestamp, recommendation and supporting frame IDs.
-3. **Maintain context across the session.** Summarize activity across frames, preserve a bounded rolling context and allow follow-up questions grounded in indexed events and alerts.
-4. **Review visual evidence.** Present a frame gallery and selected-frame preview linked to each indexed record. The bundled synthetic stills are illustrative UI assets only; live image analysis uses the separate VLM input path.
+1. **Frame understanding and indexing.** Store each frame with a stable ID, timestamp, zone, available telemetry, description and typed object/activity detections. Support retrieval by text/object, zone and time.
+2. **Explainable event and alert generation.** Evaluate configurable rules for after-hours person presence, possible loitering, repeated vehicle appearance and telemetry thresholds. Each alert includes severity, reason, time, recommendation and evidence frame IDs.
+3. **Contextual security analysis.** Maintain bounded recent context, persist snapshots, generate a one-sentence session summary and answer follow-up questions from the indexed event history.
+
+## Supporting user-interface requirement
+
+The dashboard includes a soft, responsive visual evidence gallery and selected-frame preview. The 12 bundled synthetic stills are presentation-only assets mapped to the simulated sample records. They are not drone footage and are not VLM inputs. Real images are analyzed through a separate `image_path` field by the optional VLM adapter.
 
 ## Non-functional requirements
 
-- Deterministic simulation mode must run without paid APIs or downloaded ML weights.
-- Frame ingestion and rule evaluation must be separable from the user interface.
-- Database writes must be transactional and records must have stable frame/session identifiers.
-- Alerts must be explainable and must not be emitted as claims of confirmed identity or criminal intent.
-- Model-dependent paths must be optional and must record which provider generated the frame description.
+- The deterministic simulation must run without paid APIs or downloaded model weights.
+- Ingestion, analysis, storage, rule evaluation and user interface must be separable.
+- Database writes must be transactional and records must use stable frame/session identifiers.
+- Alerts must be explainable and must not assert confirmed identity or criminal intent.
+- Model-dependent results must record their provider/provenance.
+- The dashboard should remain usable at desktop and mobile widths, with reduced-motion preferences respected.
 
-## Out of scope for this prototype
+## Out of scope
 
-Live drone control, live RTSP telemetry ingestion, face recognition, license-plate OCR, emergency dispatch, automated enforcement and production-grade security hardening.
+Live drone control, real-time RTSP ingestion, face recognition, license-plate OCR, emergency dispatch, automated enforcement and production-grade security hardening.

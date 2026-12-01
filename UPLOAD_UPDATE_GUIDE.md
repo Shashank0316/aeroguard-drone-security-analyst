@@ -1,52 +1,39 @@
-# Upload AEROGUARD v1.2.1 to the existing GitHub repository
+# Upload AEROGUARD v1.2.2 — download-only PDF panel
 
-This release fixes the shareable PDF link and increases the top safe-area spacing to keep the first dashboard panel clear of Streamlit Community Cloud's floating toolbar.
+This release removes the in-app “Open shareable PDF report” control and the displayed portal URL. The **Download technical report (PDF)** button remains and downloads the PDF to the viewer's device using Streamlit's native download mechanism.
 
-## 1. Replace the project files
+## Update the existing private GitHub repository
 
-1. Download and extract `AEROGUARD_Final_Release_v1.2.1_PDF_Link_Fix.zip`.
+1. Download and extract `AEROGUARD_Final_Release_v1.2.2_Download_Only.zip`.
 2. Open the extracted `AEROGUARD/` folder.
-3. Open the existing private repository: `https://github.com/Shashank0316/aeroguard-drone-security-analyst`.
+3. Open `https://github.com/Shashank0316/aeroguard-drone-security-analyst`.
 4. Select **Add file → Upload files**.
-5. Upload all files and folders inside `AEROGUARD/` to the repository root. Allow GitHub to replace files with matching paths and add new files.
-6. Confirm these paths exist at the repository root:
-   - `dashboard.py`
-   - `.streamlit/config.toml`
-   - `src/aeroguard/public_urls.py`
-   - `tests/test_public_urls.py`
-   - `static/AEROGUARD_Technical_Report.pdf`
-   - `reports/AEROGUARD_Technical_Report.pdf`
-7. Commit with: `Fix absolute PDF link and Streamlit layout safe area`.
+5. Upload all contents inside the extracted folder to the repository root, replacing files with matching paths.
+6. Commit with: `Simplify PDF documentation panel to download-only`.
+7. Keep the repository private and retain `assignments@flytbase.com` as a collaborator.
 
-Do not upload `.env`, API keys, local `.db` files, caches or the original confidential assignment PDF. Keep the repository private and retain `assignments@flytbase.com` as a collaborator.
+## Verify the deployment
 
-## 2. Wait for the hosted app to redeploy
+1. Wait for Streamlit Community Cloud to finish redeploying the new commit.
+2. Hard-refresh the app with `Ctrl + Shift + R`.
+3. Click **Run / reset sample session** if sample data is empty.
+4. Scroll to **Technical report & design notes**.
+5. Click **Download technical report (PDF)**. The browser should download `AEROGUARD_Technical_Report.pdf`. Open the downloaded file locally to confirm that it is valid.
+6. Confirm the in-app shareable-PDF link and portal URL display are gone.
 
-1. Open the AEROGUARD app's **Manage app** panel.
-2. Confirm the new deployment completes without an error.
-3. Hard-refresh the app with `Ctrl + Shift + R`.
-4. Run/reset the sample session if the dashboard has no data.
-5. Check that the hero panel starts below the floating top toolbar and its rounded top border is fully visible.
+## Provide the separate Documentation Link in the FlytBase portal
 
-## 3. Verify the corrected PDF action
+The dashboard download button is a file download, not a shareable web URL. Upload the downloaded PDF to Google Drive or another approved file-sharing service. Set General access to **Anyone with the link — Viewer**, copy the resulting share URL, and verify it in an incognito browser before entering it in the portal.
 
-1. Scroll to **Technical report & design notes**.
-2. Click **Open shareable PDF report**. It must open a new browser tab.
-3. The dashboard also prints the exact URL in a code block. It should be:
+Do not use a `file:///` path, localhost URL, or private GitHub blob URL.
 
-   `https://aeroguard-drone-security-analyst.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf`
 
-4. The address must not contain `/~/+/`.
-5. Open the same URL in a signed-out/incognito browser window. Confirm the browser displays the PDF rather than the app shell or a sign-in page.
+## Optional cleanup of files from the previous PDF-link experiment
 
-Streamlit static files are served from `./static/` at `/app/static/[filename]` when `server.enableStaticServing = true`. A public app is required for an evaluator to access it without signing in.
+The new dashboard no longer uses a static PDF route. After uploading the new files, you may delete these obsolete tracked items from GitHub if they remain:
 
-## 4. If the app subdomain changes
+- `static/AEROGUARD_Technical_Report.pdf` (and the now-unused `static/` folder)
+- `src/aeroguard/public_urls.py`
+- `tests/test_public_urls.py`
 
-Set this in Streamlit **Manage app → Settings → Secrets**:
-
-```toml
-AEROGUARD_PUBLIC_APP_URL = "https://your-current-app-subdomain.streamlit.app"
-```
-
-The dashboard reads that setting when it constructs the absolute PDF URL. Update `PUBLIC_APP_URL` in `scripts/generate_report.py` and regenerate the report if the subdomain changes, so the PDF and dashboard show the same link.
+The updated `.streamlit/config.toml` no longer enables static file serving. Leaving old unreferenced files in the private repository will not prevent the dashboard from running, but deleting them keeps the repository tidy.

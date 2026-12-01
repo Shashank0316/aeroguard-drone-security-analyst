@@ -1,5 +1,12 @@
-AEROGUARD Documentation Link (verify after the v1.2.1 deployment completes)
+AEROGUARD — Documentation Link Instructions
 
-https://aeroguard-drone-security-analyst.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf
+The dashboard's “Download technical report (PDF)” button downloads the report to your device. It is not a public share URL.
 
-The URL must open the PDF directly in a signed-out/incognito browser. Do not use a URL containing /~/+/.
+For the FlytBase submission portal's Documentation Link field:
+1. Download the PDF from the deployed dashboard.
+2. Upload it to Google Drive (or another approved file-sharing service).
+3. Set General access to “Anyone with the link — Viewer”.
+4. Copy the generated share URL and open it in an incognito browser to verify access.
+5. Paste that verified share URL into the portal.
+
+Do not use a file:/// path, localhost URL, or private GitHub blob URL.

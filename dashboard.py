@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import html
-import os
 from datetime import datetime
 from pathlib import Path
 
@@ -15,7 +14,6 @@ from aeroguard.config import settings
 from aeroguard.context import ContextManager
 from aeroguard.demo_data import SESSION_ID
 from aeroguard.langchain_agent import ask_with_langchain
-from aeroguard.public_urls import public_static_url
 from aeroguard.service import run_demo
 from aeroguard.storage import Storage
 
@@ -532,9 +530,8 @@ else:
             st.json(snapshot["context"] if snapshot else {})
 
     report_path = ROOT / "reports" / "AEROGUARD_Technical_Report.pdf"
-    static_report_path = ROOT / "static" / "AEROGUARD_Technical_Report.pdf"
     with st.container(key="docs-panel", border=True):
-        section_heading("08 / PROJECT DOCUMENTATION", "Technical report & design notes", "Open the technical report and supporting architecture, QA and feature documentation.")
+        section_heading("08 / PROJECT DOCUMENTATION", "Technical report & design notes", "Download the technical report or review the supporting architecture and QA documentation.")
         doc_col, arch_col, test_col = st.columns(3, gap="medium")
         if report_path.is_file():
             with doc_col:
@@ -544,31 +541,9 @@ else:
                     file_name="AEROGUARD_Technical_Report.pdf",
                     mime="application/pdf",
                     use_container_width=True,
+                    help="Downloads the complete technical report PDF to your device.",
                 )
-                if static_report_path.is_file():
-                    try:
-                        public_app_override = os.getenv("AEROGUARD_PUBLIC_APP_URL")
-                        try:
-                            public_app_override = st.secrets.get(
-                                "AEROGUARD_PUBLIC_APP_URL", public_app_override
-                            )
-                        except Exception:
-                            # Secrets are optional for the default configured app origin.
-                            pass
-                        report_url = public_static_url(static_report_path.name, public_app_override)
-                        st.link_button(
-                            "Open shareable PDF report",
-                            url=report_url,
-                            help="Opens the absolute public PDF URL in a new browser tab. Use this exact URL in the submission portal after public-access verification.",
-                            use_container_width=True,
-                            icon=":material/open_in_new:",
-                        )
-                        st.caption("Exact Documentation Link for the portal:")
-                        st.code(report_url, language=None)
-                    except ValueError as exc:
-                        st.error(f"The public report URL is not configured correctly: {exc}")
-                else:
-                    st.warning("The hosted static PDF is missing. The download button above remains available; redeploy with static/AEROGUARD_Technical_Report.pdf included.")
+                st.caption("Downloads the complete technical report PDF to your device.")
         with arch_col:
             st.markdown("**Architecture**")
             st.caption("System flow, storage design and component responsibilities are documented in docs/architecture.md.")

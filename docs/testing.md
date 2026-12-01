@@ -2,7 +2,7 @@
 
 ## Automated test suite
 
-The final release contains **21 automated pytest tests**. Run them from the project root:
+The final release contains **18 automated pytest tests**. Run them from the project root:
 
 ```bash
 pytest
@@ -22,7 +22,8 @@ pytest
 | Analyst Q&A | Vehicle, alert, summary and compound vehicle-plus-alert questions return evidence-grounded sections. |
 | VLM adapter contract | A mocked VLM response follows the typed detection path and records provider metadata. This is a mocked contract test, not a live inference benchmark. |
 | Visual asset separation | `display_image_path` is stored separately from `image_path`; bundled synthetic gallery images are not sent to the VLM. |
-| Public PDF URL | Report URL builder produces an absolute root-level `/app/static/` URL and rejects unsafe paths; it does not generate Community Cloud's internal `/~/+/` prefix. |
+| Report download UI | Dashboard uses the native Streamlit PDF download button, uses the correct PDF filename/MIME type, and does not display a broken shareable-PDF route or portal-URL control. |
+| PDF asset | The generated report exists in `reports/` and begins with a valid PDF signature. |
 
 ## Reproducible sample scenario
 
@@ -55,7 +56,7 @@ The loitering alert references `ag-demo-006`, `ag-demo-007` and `ag-demo-008`, s
 7. Select `ag-demo-008` in the frame preview; verify the description, timestamp, altitude and synthetic image label.
 8. Ask: `What vehicles were seen today? Were there any after-hours security alerts? Explain the suspicious activity using the indexed frame evidence.` Confirm the response includes both vehicle observations and alert evidence IDs.
 9. Inspect the recent context snapshot and verify it contains bounded recent observations.
-10. Download the PDF from the dashboard's documentation panel.
+10. Click **Download technical report (PDF)** in the dashboard documentation panel and confirm the PDF downloads and opens locally.
 11. For actual-image analysis, configure a compatible VLM endpoint and run the video sampler with a permitted clip. Record the model name/provider and keep those results separate from the synthetic demo.
 
 ## Dynamic and emergency-style scenarios
@@ -91,4 +92,4 @@ The script uses isolated temporary SQLite databases, deterministic generated obs
 
 ## Validation boundary
 
-The 21 tests, CLI simulation and deterministic benchmark validate parsing contracts, storage/indexing, deterministic alert logic, context, Q&A, presentation-asset separation and the absolute public-PDF URL builder. They do **not** validate real-world VLM precision/recall, model hallucination rate, image-model latency, flight safety, camera/telemetry synchronization or false-alarm rate. Those require a labelled real-footage dataset and representative deployment hardware.
+The 18 tests, CLI simulation and deterministic benchmark validate parsing contracts, storage/indexing, deterministic alert logic, context, Q&A, presentation-asset separation and the report-download UI/PDF asset. They do **not** validate real-world VLM precision/recall, model hallucination rate, image-model latency, flight safety, camera/telemetry synchronization or false-alarm rate. Those require a labelled real-footage dataset and representative deployment hardware.

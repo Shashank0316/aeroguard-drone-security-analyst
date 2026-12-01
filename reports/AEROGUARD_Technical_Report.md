@@ -4,7 +4,7 @@
 
 AEROGUARD is a prototype Drone Security Analyst Agent for a docked drone monitoring a fixed property. It ingests timestamped frame observations and telemetry, extracts structured object/activity events, indexes frames and events in SQLite, evaluates explainable security/safety rules, preserves bounded temporal context and answers follow-up questions from indexed evidence.
 
-The deterministic sample processes **12 frames**, writes **12 event records** and generates **6 alerts**. The dashboard includes a 12-image synthetic visual gallery, selected-frame preview, searchable frame index, filters by zone/type/date, analyst Q&A, context inspection and a PDF report download. The automated suite passes **21 tests**. A deterministic 100/500/1,000-frame smoke test was run and its measured values are recorded in `docs/scalability_results.json`.
+The deterministic sample processes **12 frames**, writes **12 event records** and generates **6 alerts**. The dashboard includes a 12-image synthetic visual gallery, selected-frame preview, searchable frame index, filters by zone/type/date, analyst Q&A, context inspection and a PDF report download. The automated suite passes **18 tests**. A deterministic 100/500/1,000-frame smoke test was run and its measured values are recorded in `docs/scalability_results.json`.
 
 The image gallery is a presentation layer only: the synthetic stills are not real drone footage and are not VLM outputs. The optional VLM adapter accepts genuine images via the separate `image_path` field. Actual external VLM inference was not run during this deterministic validation.
 
@@ -49,7 +49,7 @@ OpenAI ChatGPT assisted with assignment decomposition, architecture and feature 
 
 ## QA results
 
-**21 pytest tests passed.** They cover parsing, the mocked VLM contract, frame ingestion, SQLite indexing/search, zone/time filters, after-hours presence, repeat appearance, midnight loitering, telemetry thresholds, bounded context, summary generation, analyst Q&A, compound intents, separation of display assets from VLM inputs and absolute public PDF link generation.
+**18 pytest tests passed.** They cover parsing, the mocked VLM contract, frame ingestion, SQLite indexing/search, zone/time filters, after-hours presence, repeat appearance, midnight loitering, telemetry thresholds, bounded context, summary generation, analyst Q&A, compound intents, separation of display assets from VLM inputs and download-only PDF documentation UI.
 
 The CLI sample returned 12 frames, 12 event rows and 6 alerts. The vehicle analyst query returned 5 vehicle observations across 5 frames: blue Ford F150 (3), white van (1), red sedan (1). The compound question returns both vehicle observations and alert details/evidence. The loitering alert fired at 00:12 on December 2, 2026, with evidence frames 006-008 and approximately 14 minutes of stationary observations.
 
@@ -69,7 +69,7 @@ The final UI uses a dark navy/lilac visual system, rounded containers, softened 
 
 The private GitHub repository is deployed to Streamlit Community Cloud using branch `main`, entrypoint `dashboard.py` and Python 3.11. Keep the GitHub repository private and add `assignments@flytbase.com` as a collaborator. If the submission portal requires public link access, change the Streamlit app's sharing visibility independently while leaving the repository private. Validate the deployed link in an incognito browser. See `DEPLOY_STREAMLIT_CLOUD.md` for exact steps.
 
-The dashboard's **Open shareable PDF report** control now uses an absolute `st.link_button` target rather than a relative Markdown URL. This prevents Community Cloud's internal `/~/+/` route from being prepended to the PDF path. Configured documentation URL: `https://aeroguard-drone-security-analyst.streamlit.app/app/static/AEROGUARD_Technical_Report.pdf`. The same PDF is copied to `static/` each time `scripts/generate_report.py` runs.
+The dashboard uses a single native **Download technical report (PDF)** button. It transfers the PDF to the current viewer's device and does not create a public share URL. For the separate portal Documentation Link field, upload the downloaded PDF to Google Drive or another approved file-sharing service, set access to **Anyone with the link — Viewer**, and verify the share URL in an incognito browser before submission.
 
 ## Video and voiceover references
 
@@ -78,3 +78,8 @@ The required candidate-recorded screen recording(s) are intentionally not embedd
 ## Limitations and next steps
 
 The next step for a production-grade system is to test a validated VLM plus object detector/tracker on labelled property footage; measure precision/recall, false alarms, alert latency and inference costs; add live telemetry transport and clock synchronization; and implement RBAC, encryption, audit logging, retention and privacy governance. A field pilot and human-reviewed threshold calibration would be required before operational use.
+
+
+## Documentation link for the submission portal
+
+The dashboard's **Download technical report (PDF)** button sends this PDF to the current viewer's device. It does not create a public share URL. For the separate portal Documentation Link field, upload the downloaded PDF to Google Drive or another approved file-sharing service, grant **Anyone with the link — Viewer** access, and verify the share URL in an incognito browser before submission.

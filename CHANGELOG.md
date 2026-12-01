@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2 - Download-only technical report
+
+- Simplified the dashboard documentation panel to one reliable **Download technical report (PDF)** control.
+- Removed the in-app shareable-PDF link and the copyable portal Documentation Link display, avoiding the problematic Streamlit static-file route.
+- Confirmed the download button sends the PDF bytes from `reports/AEROGUARD_Technical_Report.pdf` to the browser as a downloadable PDF.
+- Clarified that the separate portal Documentation Link must be created by uploading the downloaded report to a file-sharing service with evaluator viewer access (for example, Google Drive Anyone with the link — Viewer).
+- Added regression tests for the download-only UI and PDF asset.
+
 ## 1.2.1 - PDF link routing and layout safety
 
 - Replaced the relative Markdown PDF hyperlink with an absolute `st.link_button` target.
